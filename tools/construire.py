@@ -168,6 +168,27 @@ def _reecrire_liens(page, chemin, miroir):
     return re.sub(r'\b(href|src|srcset|action|poster)="([^"]*)"', attr, page)
 
 
+ATTR_AR = re.compile(r'\sdata-ar-(alt|aria-label|title|placeholder)="([^"]*)"')
+
+
+def attributs_langue(page, lang):
+    """§ 73 (28/11/2026) : un texte CACHÉ (alt, aria-label, title, placeholder) s'écrit dans la source en français, suivi de sa
+    traduction `data-ar-<attribut>="…"`. Page arabe : la valeur arabe remplace la française ; les deux pages : data-ar-… retiré."""
+    def balise(m):
+        b = m.group(0)
+        trad = dict(ATTR_AR.findall(b))
+        if not trad:
+            return b
+        b = ATTR_AR.sub("", b)
+        if lang == "ar":
+            for nom, val in trad.items():
+                b, n = re.subn(r'(\s' + re.escape(nom) + r')="[^"]*"', lambda x: f'{x.group(1)}="{val}"', b, count=1)
+                if not n:
+                    raise SystemExit(f"ÉCHEC - data-ar-{nom} sans attribut {nom} : {b[:80]}")
+        return b
+    return re.sub(r"<[a-zA-Z][^<>]*>", balise, page)
+
+
 def tete_langues(chemin):
     fr, ar = URL_SITE + chemin, URL_SITE + "ar/" + chemin
     return (f'<link rel="alternate" hreflang="fr" href="{fr}">\n<link rel="alternate" hreflang="ar" href="{ar}">\n'
@@ -184,11 +205,11 @@ def versions(source, chemin, miroir):
     vers_ar = racine + "ar/" + chemin                    # bouton de langue : adresse relative de l'autre version
     vers_fr = "../" + racine + chemin
 
-    fr = retirer_langue(source, "ar")
+    fr = attributs_langue(retirer_langue(source, "ar"), "fr")
     fr = fr.replace(m.group(0), f'<html translate="no" lang="fr" dir="ltr" data-racine="{racine}" data-langue-fixe="fr" data-autre-langue="{vers_ar}">', 1)
     fr = fr.replace('<link rel="canonical"', tete + '\n<link rel="canonical"', 1)
 
-    ar = retirer_langue(source, "fr")
+    ar = attributs_langue(retirer_langue(source, "fr"), "ar")
     ar = _reecrire_liens(ar, chemin, miroir)
     ar = ar.replace(m.group(0), f'<html translate="no" lang="ar" dir="rtl" data-racine="../{racine}" data-site="{racine}" data-langue-fixe="ar" data-autre-langue="{vers_fr}">', 1)
     url_ar = URL_SITE + "ar/" + chemin

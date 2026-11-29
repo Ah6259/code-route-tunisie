@@ -448,6 +448,32 @@ check("à propos : date vérifiée = REGLES_SITE", texte(d.getElementById("verif
     }
   }
   check(`une adresse par langue : ${SOURCES.length} pages françaises + ${SOURCES.length} pages arabes (ar/), chacune dans UNE langue, hreflang, canonical, titres <= 70 uniques, liens valides` + (pb.length ? " — " + pb.slice(0, 5).join(" ; ") : ""), pb.length === 0);
+  // § 73 (28/11/2026, Ahmed : « une page = une seule langue, y compris les textes CACHÉS ») : sur TOUTES les pages construites,
+  // <title> (page et dessins SVG), alt, aria-label, title, placeholder, meta description / og / twitter dans la langue de la page :
+  // page non arabe = aucune lettre arabe (sauf élément lang="ar" ou bouton de langue) ; page arabe = aucune phrase française ;
+  // aucun data-ar-… laissé (traduction des textes cachés, résolue par attributs_langue() de tools/construire.py).
+  { const PETITS = /^(le|la|les|des|du|de|une|un|pour|avec|sur|dans|ou|et|au|aux|vos|votre|voir|par|est|en)$/i;
+    const phraseFr = v => { const t = v.replace(/&[a-z#0-9]+;/gi, " "); if (AR.test(t)) return false; const m = t.match(/[A-Za-zÀ-ÿ’']{2,}/g) || [];
+      return m.length >= 3 && m.some(w => PETITS.test(w)) && /[a-zàâçéèêëîïôûù]{3}/.test(t); };
+    const toutes = [], voir = d => { for (const x of readdirSync(join(root, d))) { const p = (d ? d + "/" : "") + x;
+      if (["node_modules", "captures", "tools"].includes(x) || x.startsWith(".")) continue;
+      if (statSync(join(root, p)).isDirectory()) voir(p); else if (x.endsWith(".html")) toutes.push(p); } }; voir("");
+    const mal = [];
+    for (const p of toutes) {
+      const h = lire(p), ar = /^ar/.test((h.match(/<html[^>]*\blang="([^"]+)"/) || [])[1] || ""), sans = h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, "");
+      const vus = [];
+      for (const m of sans.matchAll(/<title\b([^>]*)>([^<]*)<\/title>/g)) if (!/\blang="/.test(m[1])) vus.push(["title", m[2]]);
+      for (const m of sans.matchAll(/<[a-zA-Z][^<>]*>/g)) { const b = m[0];
+        if (/\sdata-ar-/.test(b)) mal.push(`${p} : data-ar-… laissé (${b.slice(0, 60)})`);
+        if (/\slang="/.test(b) && !/^<html\b/i.test(b)) continue;
+        if (/class="[^"]*\blangue|\shreflang=|data-autre-langue/.test(b)) continue;
+        for (const a of b.matchAll(/\s(alt|aria-label|title|placeholder)="([^"]*)"/g)) vus.push([a[1], a[2]]);
+        if (/^<meta\b/.test(b) && /(?:name|property)="(?:description|og:title|og:description|og:image:alt|twitter:title|twitter:description)"/.test(b)) {
+          const c = b.match(/\scontent="([^"]*)"/); if (c) vus.push(["meta", c[1]]); } }
+      for (const [k, v] of vus) if (ar ? phraseFr(v.replace(/«[^»]*»|"[^"]*"/g, " ")) : AR.test(v)) mal.push(`${p} : ${k} « ${v.slice(0, 50)} »`);
+    }
+    check(`une seule langue aussi dans les textes CACHÉS (§ 73) sur les ${toutes.length} pages construites` + (mal.length ? " — " + mal.slice(0, 5).join(" ; ") : ""), toutes.length >= 20 && mal.length === 0);
+  }
   // la page arabe se comporte comme une page arabe (en-tête, lang), le bouton de langue mène à l'adresse française
   { const wa = await page("lecons/index.html", { lang: "ar", query: "&theme=2" }); const allees = []; 
     const da = wa.document; const bouton = da.querySelector("#entete .langue");

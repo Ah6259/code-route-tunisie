@@ -342,3 +342,12 @@ Fichier lu automatiquement par Claude Code au début de chaque session dans ce d
 - page.js : titres GoatCounter des 2 nouveaux noms ; « Comment fonctionne le site ? » FR + AR + ligne FONCTIONS ; bloc « 2 bis » de test_site.mjs étendu
   (texte par page et langue, place dans la page, visible / caché avec Pass, caché sur « Mes erreurs », clic compté FR + AR, rien sans GoatCounter) ;
   7 sabotages vérifiés. Version `?v=20261128a` (relecture/ aussi).
+
+## 29/11/2026 — une page = une seule langue, y compris les textes CACHÉS (règle commune § 73, « corrige maintenant » d'Ahmed)
+- Défauts vus par `controle_seo.mjs` : pages `ar/` avec des alt français (« Autoroute en Tunisie… » de l'accueil, « Dessin : écran d'examen… »
+  d'examen/, « Spécimen officiel du nouveau permis… » de l'accueil et de permis/) et `title` / `aria-label` « Voir comment faire » (« ? » du paiement, pass/).
+- Mécanisme : dans `tools/sources/`, un texte caché (alt, aria-label, title, placeholder) s'écrit en français suivi de `data-ar-<attribut>="…"` ;
+  `attributs_langue()` de tools/construire.py met la valeur arabe sur la page `ar/` et retire `data-ar-…` des deux pages. Jamais « FR · AR ».
+- Test « une seule langue aussi dans les textes CACHÉS (§ 73) » de tools/test_site.mjs : TOUTES les pages construites (.html hors tools/) —
+  <title> (page et SVG), alt, aria-label, title, placeholder, meta description / og / twitter ; page non arabe : aucune lettre arabe hors lang="ar"
+  et bouton de langue ; page arabe : aucune phrase française ; aucun data-ar-… laissé. Vérifié par sabotage. Aucun asset changé (pas de ?v= nouveau).
