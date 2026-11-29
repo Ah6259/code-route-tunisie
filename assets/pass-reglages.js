@@ -26,7 +26,10 @@
     ids: { form: "pass-form", statut: "pass-status", apres: "apres-pass", attente: "cmd-attente", nouvelle: "nouvelle-commande" },
     code: { alphabet: PASS.alphabet, longueur: PASS.longueur, affiche: function (brut) { return joli(brut); } },
     // valeur exacte du formulaire -> texte arabe (sans caractères d'isolement : il part aussi dans WhatsApp)
-    formules: { "7 jours - 9 DT": { ar: "7 أيام - 9 د" }, "30 jours - 19 DT": { ar: "30 يومًا - 19 د" }, "90 jours - 29 DT": { ar: "90 يومًا - 29 د" } },
+    // prix + wa (formule courte) : message WhatsApp « J'ai payé 19 DT, je joins la capture du paiement pour … — code … — 30 jours — <nom>. » (29 novembre 2026)
+    formules: { "7 jours - 9 DT": { ar: "7 أيام - 9 د", prix: 9, wa: { fr: "7 jours", ar: "7 أيام" } },
+                "30 jours - 19 DT": { ar: "30 يومًا - 19 د", prix: 19, wa: { fr: "30 jours", ar: "30 يومًا" } },
+                "90 jours - 29 DT": { ar: "90 يومًا - 29 د", prix: 29, wa: { fr: "90 jours", ar: "90 يومًا" } } },
     selecteurWa: "a.btn-wa#pass-preuve, a.btn-wa#pass-preuve-apres",
     textes: {
       emailInvalide: { fr: "E-mail invalide : vérifiez l'adresse.", ar: "البريد الإلكتروني غير صحيح: تحقّق من العنوان." },
@@ -38,7 +41,7 @@
     // bouton WhatsApp de l'offre (avant toute commande) : message simple ; avec une commande, il contient le code
     brancher: function () {
       var preuve = document.getElementById("pass-preuve");
-      if (preuve) preuve.setAttribute("href", "https://wa.me/" + PASS.whatsapp + "?text=" + encodeURIComponent(T("Voici ma preuve de paiement — Code de la route Tunisie — Pass Examen", "هذا وصل الدفع — قانون الطرقات تونس — باقة الامتحان")));
+      if (preuve) preuve.setAttribute("href", "https://wa.me/" + PASS.whatsapp + "?text=" + encodeURIComponent(T("J'ai payé, je joins la capture du paiement pour Code de la route Tunisie — Pass Examen.", "دفعت، وأرفق صورة الوصل لـقانون الطرقات تونس — باقة الامتحان.")));
     },
     // retour sur la page : ligne « Votre commande en attente », titre caché, la « Dernière étape » remonte au-dessus de « J'ai un code »
     auRetour: function (x) {

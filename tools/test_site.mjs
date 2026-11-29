@@ -947,8 +947,9 @@ async function parcoursCommande() {
     etapes.length === 3 && !!apres.querySelector('img[src$="d17.png"]') && !!apres.querySelector('img[src$="izi.png"]') && !!apres.querySelector('img[src$="transfert-d17.svg"]') &&
     texte(etapes[1]).includes("24 321 390") && texte(etapes[2]).startsWith("Motif : " + code));
   const lien = d.getElementById("pass-preuve-apres");
-  check("Dernière étape : bouton vert WhatsApp pré-rempli « Voici ma preuve de paiement — Code de la route Tunisie — code <CODE> — <nom> — <formule> » (code ET nom, 25/11/2026)",
-    !!lien && lien.classList.contains("btn-wa") && decodeURIComponent(lien.href) === "https://wa.me/21624321390?text=Voici ma preuve de paiement — Code de la route Tunisie — code " + code + " — Test Candidat — 30 jours - 19 DT");
+  check("Dernière étape : bouton vert « J'ai payé : envoyer la capture du reçu » pré-rempli « J'ai payé 19 DT, je joins la capture du paiement pour Code de la route Tunisie — code <CODE> — 30 jours — <nom>. » (29/11/2026) + « Sans capture… »",
+    !!lien && lien.classList.contains("btn-wa") && decodeURIComponent(lien.href) === "https://wa.me/21624321390?text=J'ai payé 19 DT, je joins la capture du paiement pour Code de la route Tunisie — code " + code + " — 30 jours — Test Candidat."
+    && texte(lien).includes("J'ai payé : envoyer la capture du reçu") && texte(lien.nextElementSibling).includes("Sans capture et sans paiement reçu, votre Pass n'est pas ouvert."));
   check("Dernière étape : ce qui se passe ensuite + filet « Vous avez oublié le code dans le motif ? Ce n'est pas grave… »",
     /Ensuite : dès que votre paiement est vérifié/.test(texte(apres)) && texte(apres).includes("Vous avez oublié le code dans le motif ? Ce n'est pas grave : envoyez quand même la preuve sur WhatsApp, nous retrouvons votre demande.") && !!d.getElementById("nouvelle-commande"));
   let memo = {}; try { memo = JSON.parse(w.localStorage.getItem("pass-commande")); } catch (e) {}
@@ -968,7 +969,7 @@ async function parcoursCommande() {
   const zone = d.getElementById("commande-attente");
   check("retour : bandeau « Votre commande en attente : code <CODE> — <formule> » EN HAUT (avant « J'ai un code »), 3 étapes + WhatsApp avec le code",
     !!zone && (zone.compareDocumentPosition(d.getElementById("code-acces")) & 4) && texte(d.getElementById("cmd-attente")) === "Votre commande en attente : code " + code + " — 30 jours - 19 DT" &&
-    zone.querySelectorAll(".paie-etapes > li").length === 3 && decodeURIComponent(zone.querySelector("#pass-preuve-apres").href) === "https://wa.me/21624321390?text=Voici ma preuve de paiement — Code de la route Tunisie — code " + code + " — 30 jours - 19 DT" && d.getElementById("pass-form").hidden);
+    zone.querySelectorAll(".paie-etapes > li").length === 3 && decodeURIComponent(zone.querySelector("#pass-preuve-apres").href) === "https://wa.me/21624321390?text=J'ai payé 19 DT, je joins la capture du paiement pour Code de la route Tunisie — code " + code + " — 30 jours." && d.getElementById("pass-form").hidden);
   check("retour : code pas encore activé -> « En attente de votre paiement », commande gardée, Pass fermé",
     texte(d.getElementById("cmd-etat")).startsWith("En attente de votre paiement") && !!w.localStorage.getItem("pass-commande") && !w.passActif());
   clic(w, d.getElementById("nouvelle-commande"));
@@ -1008,8 +1009,9 @@ async function parcoursCommande() {
   check("arabe : motif = le code, numéro 24321390 sans espaces, filet « نسيت الرمز في سبب الدفع؟ لا بأس: أرسل الوصل على واتساب وسنجد طلبك. »",
     texte(ap.querySelectorAll(".paie-etapes > li")[2]).includes(ca) && texte(ap.querySelectorAll(".paie-etapes > li")[1]).includes("24321390") && !texte(ap).includes("24 321 390") &&
     texte(ap).includes("نسيت الرمز في سبب الدفع؟ لا بأس: أرسل الوصل على واتساب وسنجد طلبك."));
-  check("arabe : WhatsApp « هذا وصل الدفع — قانون الطرقات تونس — الرمز <CODE> — <الاسم> — <formule> » (code ET nom)",
-    decodeURIComponent(d.getElementById("pass-preuve-apres").href) === "https://wa.me/21624321390?text=هذا وصل الدفع — قانون الطرقات تونس — الرمز " + ca + " — Test Candidat — 30 يومًا - 19 د");
+  check("arabe : WhatsApp « دفعت 19 دينارًا، وأرفق صورة الوصل لـقانون الطرقات تونس — الرمز <CODE> — 30 يومًا — <الاسم>. »",
+    decodeURIComponent(d.getElementById("pass-preuve-apres").href) === "https://wa.me/21624321390?text=دفعت 19 دينارًا، وأرفق صورة الوصل لـقانون الطرقات تونس — الرمز " + ca + " — 30 يومًا — Test Candidat."
+    && texte(d.getElementById("pass-preuve-apres")).includes("دفعت: أرسل صورة الوصل") && texte(d.getElementById("pass-preuve-apres").nextElementSibling).includes("بدون صورة الوصل وبدون وصول الدفع، لا تُفتح باقتك."));
   w = await page("pass/index.html", { lang: "ar", ls: cmd, avant: x => brancher(x) }); d = w.document; await pause(80);
   check("arabe : retour = bandeau « طلبك في الانتظار: الرمز <CODE> » + « في انتظار دفعتك »", texte(d.getElementById("cmd-attente")).startsWith("طلبك في الانتظار: الرمز " + code) && texte(d.getElementById("cmd-etat")).startsWith("في انتظار دفعتك"));
 
@@ -1107,8 +1109,8 @@ async function passExamen() {
   check("paiement : logos D17 / IZI dans les boutons, étape 2 pour les deux applications, bouton « ? » avec les deux écrans d'exemple", ["d17.png", "izi.png", "transfert-d17.svg", "transfert-izi.svg"].every(f => existsSync(join(root, "assets/paiement", f))) && /class="appli-btn"[^>]*><img src="\.\.\/assets\/paiement\/d17\.png"/.test(lire("pass/index.html")) && /class="aide-transfert"/.test(lire("pass/index.html")) && /Transfert d’argent/.test(lire("pass/index.html")));
   check("paiement simple et rassurant (règle commune du 08/10/2026) : 3 étapes numérotées, phrase de confiance, description de l'offre cachée quand « Paiement » est ouvert", /<ol class="paie-etapes">/.test(lire("pass/index.html")) && /class="paie-confiance"/.test(lire("pass/index.html")) && /class="avantages[^"]*masque-si-paiement/.test(lire("pass/index.html")) && lire("assets/style.css").includes(":has(> details.paiement[open]) > .masque-si-paiement{display:none}"));
   const wa = d.getElementById("pass-preuve");
-  check("pass/ : bouton vert « Envoyer la preuve de paiement par WhatsApp » vers wa.me/21624321390, texte prérempli", !!wa && wa.classList.contains("btn-wa") &&
-    wa.href.startsWith("https://wa.me/21624321390?text=") && decodeURIComponent(wa.href).includes("Pass Examen") && texte(wa).includes("Envoyer la preuve de paiement par WhatsApp"));
+  check("pass/ : bouton vert « J'ai payé : envoyer la capture du reçu » vers wa.me/21624321390, texte prérempli", !!wa && wa.classList.contains("btn-wa") &&
+    wa.href.startsWith("https://wa.me/21624321390?text=") && decodeURIComponent(wa.href).includes("Pass Examen") && texte(wa).includes("J'ai payé : envoyer la capture du reçu"));
   const form = d.getElementById("pass-form");
   check("pass/ : formulaire Formspree mwlpakqj (nom, téléphone, 3 formules payantes, case conditions, piège)", form.getAttribute("action") === "https://formspree.io/f/mwlpakqj" &&
     !!form.querySelector("[name=nom]") && !!form.querySelector("[name=telephone]") && form.querySelectorAll("input[name=formule]").length === 3 &&
