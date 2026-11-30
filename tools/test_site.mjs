@@ -950,7 +950,7 @@ async function parcoursCommande() {
   const etapes = apres.querySelectorAll(".paie-etapes > li");
   check("Dernière étape : étape de paiement commune en 3 étapes (D17, izi, Flouci, Wafacash, 24 321 390), montant de la formule choisie, motif = le code",
     etapes.length === 3 && ["d17", "izi", "flouci", "wafacash"].every(a => apres.querySelector(`img[src$="${a}.webp"]`)) && apres.querySelectorAll("details.aide-une").length === 2 &&
-    texte(etapes[1]).includes("24 321 390") && texte(etapes[1]).includes("Montant : 19 DT") && texte(etapes[2]).startsWith("Motif : " + code + " (n° de commande)"));
+    texte(etapes[1]).includes("24 321 390") && /Montant : 19[ \u00A0]DT/.test(texte(etapes[1])) && texte(etapes[2]).startsWith("Motif : " + code + " (n° de commande)"));
   const lien = d.getElementById("pass-preuve-apres");
   check("Dernière étape : bouton vert « J'ai payé : envoyer la capture du reçu » pré-rempli « J'ai payé 19 DT, je joins la capture du paiement pour Code de la route Tunisie — code <CODE> — 30 jours — <nom>. » (29/11/2026) + « Sans capture… »",
     !!lien && lien.classList.contains("btn-wa") && decodeURIComponent(lien.href) === "https://wa.me/21624321390?text=J'ai payé 19 DT, je joins la capture du paiement pour Code de la route Tunisie — code " + code + " — 30 jours — Test Candidat."
