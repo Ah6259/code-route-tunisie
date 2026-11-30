@@ -13,6 +13,11 @@ const lire = f => readFileSync(join(root, f), "utf8");
 const require = createRequire(import.meta.url);
 let erreurs = 0, total = 0;
 const check = (desc, cond) => { total++; console.log((cond ? "OK   " : "FAIL ") + desc); if (!cond) erreurs++; };
+{ // 30/11/2026 (Ahmed : « tous les sites ont la même chose ») : textes communs du parcours d'achat = ceux du module (bloc PARCOURS de
+  // assets/pass-commun.js), écrits dans des éléments data-pc ; aucun message WhatsApp ni texte commun écrit à la main (pages et scripts)
+  const { verifierSite } = await import((await import("node:url")).pathToFileURL(join(root, "tools/pass_commun_textes.mjs")).href);
+  const pb = verifierSite(root);
+  check("textes communs du parcours d'achat = module commun (data-pc), aucun écrit à la main" + (pb.length ? " : " + pb.slice(0, 3).join(" | ") : ""), !pb.length); }
 // 25/11/2026 (A.17) : vrai verifier() du service d'e-mail (worker.js + sites.json de projets-ahmed, assemblés comme test_worker.mjs).
 // projets-ahmed absent (GitHub) : null -> test sauté, jamais en échec.
 let workerCharge;
@@ -1110,7 +1115,7 @@ async function passExamen() {
   check("paiement simple et rassurant (règle commune du 08/10/2026) : 3 étapes numérotées, phrase de confiance, description de l'offre cachée quand « Paiement » est ouvert", /<ol class="paie-etapes">/.test(lire("pass/index.html")) && /class="paie-confiance"/.test(lire("pass/index.html")) && /class="avantages[^"]*masque-si-paiement/.test(lire("pass/index.html")) && lire("assets/style.css").includes(":has(> details.paiement[open]) > .masque-si-paiement{display:none}"));
   const wa = d.getElementById("pass-preuve");
   check("pass/ : bouton vert « J'ai payé : envoyer la capture du reçu » vers wa.me/21624321390, texte prérempli", !!wa && wa.classList.contains("btn-wa") &&
-    wa.href.startsWith("https://wa.me/21624321390?text=") && decodeURIComponent(wa.href).includes("Pass Examen") && texte(wa).includes("J'ai payé : envoyer la capture du reçu"));
+    wa.href.startsWith("https://wa.me/21624321390?text=") && decodeURIComponent(wa.href).includes("Je joins la capture du paiement pour Code de la route Tunisie.") && texte(wa).includes("J'ai payé : envoyer la capture du reçu"));
   const form = d.getElementById("pass-form");
   check("pass/ : formulaire Formspree mwlpakqj (nom, téléphone, 3 formules payantes, case conditions, piège)", form.getAttribute("action") === "https://formspree.io/f/mwlpakqj" &&
     !!form.querySelector("[name=nom]") && !!form.querySelector("[name=telephone]") && form.querySelectorAll("input[name=formule]").length === 3 &&

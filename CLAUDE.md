@@ -351,3 +351,11 @@ Fichier lu automatiquement par Claude Code au début de chaque session dans ce d
 - Test « une seule langue aussi dans les textes CACHÉS (§ 73) » de tools/test_site.mjs : TOUTES les pages construites (.html hors tools/) —
   <title> (page et SVG), alt, aria-label, title, placeholder, meta description / og / twitter ; page non arabe : aucune lettre arabe hors lang="ar"
   et bouton de langue ; page arabe : aucune phrase française ; aucun data-ar-… laissé. Vérifié par sabotage. Aucun asset changé (pas de ?v= nouveau).
+
+## 30/11/2026 — textes COMMUNS du parcours d'achat (Ahmed : « tous les sites ont la même chose ; on modifie à UN endroit »)
+- Bouton « J'ai payé : envoyer la capture du reçu », phrase « Sans capture… », numéro de commande, « Vous le recevez aussi par e-mail », filet « code oublié »,
+  « Nouvelle commande », étapes du paiement D17 / IZI et message WhatsApp : écrits UNE fois dans le bloc `PARCOURS` du module commun
+  (`outils communs/pass-commun/pass-commun.js` de projets-ahmed, copie `assets/pass-commun.js`). Ici : seulement des éléments `data-pc="<clé>"` dont le
+  texte est écrit à la construction (`tools/pass_commun_textes.py|.mjs`, COPIES du module : ne pas les modifier ici) et réécrit par le module ; bouton de
+  preuve `href="https://wa.me/21624321390"` sans message (le module l'écrit). **Modifier un de ces textes = le module, puis `synchroniser.py`,
+  reconstruire, tests, envoyer** (robot `pass-commun.yml`). Le test du site (`verifierSite`) refuse un texte commun écrit à la main ou différent du module.

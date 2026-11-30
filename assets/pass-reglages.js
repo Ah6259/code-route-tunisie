@@ -38,11 +38,7 @@
     },
     apresAuRetour: true,
     focusNouvelle: false,
-    // bouton WhatsApp de l'offre (avant toute commande) : message simple ; avec une commande, il contient le code
-    brancher: function () {
-      var preuve = document.getElementById("pass-preuve");
-      if (preuve) preuve.setAttribute("href", "https://wa.me/" + PASS.whatsapp + "?text=" + encodeURIComponent(T("J'ai payé, je joins la capture du paiement pour Code de la route Tunisie — Pass Examen.", "دفعت، وأرفق صورة الوصل لـقانون الطرقات تونس — باقة الامتحان.")));
-    },
+    // bouton WhatsApp de l'offre (avant toute commande) : message COMMUN écrit par le module (PassCommun.lienWaSansCommande, 30 novembre 2026)
     // retour sur la page : ligne « Votre commande en attente », titre caché, la « Dernière étape » remonte au-dessus de « J'ai un code »
     auRetour: function (x) {
       var f = PC.reglage.formules[x.cmd.formule], fo = f && T(x.cmd.formule, f.ar) || x.cmd.formule;
