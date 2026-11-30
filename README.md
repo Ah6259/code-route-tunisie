@@ -104,7 +104,7 @@ preuves (`../sources/`, `../preuves…/`) sont hors du dépôt : les garder sauv
 - **Gratuit** : leçons, panneaux, amendes, entraînement par thème, 1 examen blanc par jour (compté sur le téléphone).
 - **Pass** : examens blancs illimités, statistiques par thème, révision de « Mes erreurs », écoute des questions.
   9 DT / 7 jours, 19 DT / 30 jours, 29 DT / 90 jours ; plus d'essai gratuit depuis le 20/10/2026 ; pas de renouvellement automatique.
-- Paiement D17 / IZI au 24 321 390 + preuve WhatsApp ; demande par le formulaire Formspree (`mwlpakqj`).
+- Paiement D17, izi, Flouci ou Wafacash au 24 321 390 (étape commune du module, § 74) + preuve WhatsApp ; demande par le formulaire Formspree (`mwlpakqj`).
 - **Depuis le 25/11/2026 (parcours commun du Pass)** : le formulaire crée tout de suite le **numéro de commande** (même format que les
   codes d'accès) = motif du paiement ; une fois le paiement vérifié, Ahmed l'active tel quel (bouton « pass », action `paye` + code + nom +
   téléphone, recopiés de la ligne `pour_activer` de l'e-mail) et il devient le code d'accès ; le téléphone garde la commande (`pass-commande`)

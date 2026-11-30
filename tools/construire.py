@@ -34,6 +34,9 @@ RACINE = os.path.dirname(ICI)
 sys.path.insert(0, os.path.join(RACINE, "tools"))
 import pass_commun_textes as PCT  # noqa: E402
 PARCOURS = PCT.lire(os.path.join(RACINE, "assets", "pass-commun.js"))
+# Étape de paiement COMMUNE (30/11/2026, règle § 74) : chaque <div class="paie" data-paie="…"> des sources est REFAITE d'après le module
+# (bloc PAIEMENT de assets/pass-commun.js) ; seuls le montant et le motif « avant commande » viennent des sources.
+PAIEMENT = PCT.lire_paiement(os.path.join(RACINE, "assets", "pass-commun.js"))
 SOURCES = os.path.join(ICI, "sources")
 sys.path.insert(0, ICI)
 import annee as ANNEE   # noqa: E402
@@ -63,7 +66,7 @@ TEXTES_AR = {
     "pass/": ("باقة الامتحان: امتحانات تجريبية بلا حدود ابتداءً من 9 دنانير",
               "باقة الامتحان: امتحانات تجريبية بلا حدود، إحصائيات حسب المحور، أخطائي، قراءة الأسئلة بالصوت. 9 د لـ 7 أيام، 19 د لـ 30 يومًا، 29 د لـ 90 يومًا."),
     "pass/conditions/": ("شروط باقة الامتحان | " + NOM_AR,
-                         "شروط باقة الامتحان: المدة والسعر، الدفع عبر D17 أو IZI، لا تجديد آلي، لا استرجاع للمدة المدفوعة، البيانات الشخصية."),
+                         "شروط باقة الامتحان: المدة والسعر، الدفع عبر D17 أو izi أو Flouci أو Wafacash، لا تجديد آلي، لا استرجاع للمدة المدفوعة، البيانات الشخصية."),
 }
 SANS_VERSION_AR = ("video/", "relecture/")       # une seule adresse (?lang=ar), comme avant
 
@@ -208,6 +211,7 @@ def versions(source, chemin, miroir):
     if not m:
         raise SystemExit(f"ÉCHEC - {chemin or 'accueil'} : balise <html …data-racine> attendue dans la source")
     racine = m.group(1)                                   # "" pour l'accueil, "../" pour lecons/, "../../" pour pass/conditions/
+    source = PCT.remplir_paiement(source, PARCOURS, PAIEMENT)   # étape de paiement commune (module commun, § 74)
     source = PCT.remplir(source, PARCOURS)                # textes communs du parcours d'achat (module commun)
     tete = tete_langues(chemin)
     vers_ar = racine + "ar/" + chemin                    # bouton de langue : adresse relative de l'autre version

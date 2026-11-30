@@ -948,9 +948,9 @@ async function parcoursCommande() {
     texte(d.querySelector(".cmd-explique")).includes("C'est votre numéro de commande : écrivez-le dans le motif du paiement, il nous sert à reconnaître votre paiement.") &&
     d.querySelector(".cmd-explique .cmd-email").textContent.includes("Vous le recevez aussi par e-mail."));
   const etapes = apres.querySelectorAll(".paie-etapes > li");
-  check("Dernière étape : paiement en 3 étapes (D17 / IZI, écrans d'exemple, 24 321 390), motif = le code",
-    etapes.length === 3 && !!apres.querySelector('img[src$="d17.png"]') && !!apres.querySelector('img[src$="izi.png"]') && !!apres.querySelector('img[src$="transfert-d17.svg"]') &&
-    texte(etapes[1]).includes("24 321 390") && texte(etapes[2]).startsWith("Motif : " + code));
+  check("Dernière étape : étape de paiement commune en 3 étapes (D17, izi, Flouci, Wafacash, 24 321 390), montant de la formule choisie, motif = le code",
+    etapes.length === 3 && ["d17", "izi", "flouci", "wafacash"].every(a => apres.querySelector(`img[src$="${a}.webp"]`)) && apres.querySelectorAll("details.aide-une").length === 2 &&
+    texte(etapes[1]).includes("24 321 390") && texte(etapes[1]).includes("Montant : 19 DT") && texte(etapes[2]).startsWith("Motif : " + code + " (n° de commande)"));
   const lien = d.getElementById("pass-preuve-apres");
   check("Dernière étape : bouton vert « J'ai payé : envoyer la capture du reçu » pré-rempli « J'ai payé 19 DT, je joins la capture du paiement pour Code de la route Tunisie — code <CODE> — 30 jours — <nom>. » (29/11/2026) + « Sans capture… »",
     !!lien && lien.classList.contains("btn-wa") && decodeURIComponent(lien.href) === "https://wa.me/21624321390?text=J'ai payé 19 DT, je joins la capture du paiement pour Code de la route Tunisie — code " + code + " — 30 jours — Test Candidat."
@@ -1109,9 +1109,10 @@ async function passExamen() {
     ["Examens blancs illimités", "Statistiques par thème", "Révision de vos erreurs", "Pas de renouvellement automatique"].every(m => t.includes(m)));
   check("pass/ : aucun prix « TTC » ni nom de société", !/TTC|SUARL|S\.U\.A\.R\.L/i.test(lire("pass/index.html") + lire("pass/conditions/index.html")));
   const pay = d.getElementById("paiement");
-  check("pass/ : bouton « Paiement » (<details>) avec D17 et IZI (liens vers les applications officielles) au 24 321 390, mode d'emploi, plus de Wafacash, motif = numéro de commande (25/11/2026)", !!pay && pay.tagName === "DETAILS" && texte(pay.querySelector("summary")).startsWith("Paiement") &&
-    ["D17", "IZI", "Transfert rapide", "24 321 390", "votre numéro de commande"].every(m => texte(pay).includes(m)) && !/Wafacash/i.test(pay.outerHTML) && ["tn.mobipost", "tn.izi.consumer", "id1475640303", "id1603653941"].every(u => pay.querySelector(`a[href*="${u}"]`)));
-  check("paiement : logos D17 / IZI dans les boutons, étape 2 pour les deux applications, bouton « ? » avec les deux écrans d'exemple", ["d17.png", "izi.png", "transfert-d17.svg", "transfert-izi.svg"].every(f => existsSync(join(root, "assets/paiement", f))) && /class="appli-btn"[^>]*><img src="\.\.\/assets\/paiement\/d17\.png"/.test(lire("pass/index.html")) && /class="aide-transfert"/.test(lire("pass/index.html")) && /Transfert d’argent/.test(lire("pass/index.html")));
+  check("pass/ : bouton « Paiement » (<details>) avec l'étape de paiement commune (30/11/2026, § 74 : D17, izi, Flouci, Wafacash, Google Play / App Store) au 24 321 390, motif = numéro de commande", !!pay && pay.tagName === "DETAILS" && texte(pay.querySelector("summary")).startsWith("Paiement") &&
+    ["Faites un transfert", "Wafacash", "24 321 390", "votre numéro de commande"].every(m => texte(pay).includes(m)) && ["tn.mobipost", "tn.izi.consumer", "com.kaoun.flouci", "com.b3g.wafacash.jibi"].every(u => pay.querySelector(`a[href*="${u}"]`))
+    && ["id1475640303", "id1603653941", "id1486786024", "id1200782472"].every(u => pay.querySelector(`a[data-ios*="${u}"]`)));
+  check("paiement : 4 logos dans des boutons « Ouvrir › », « ? » sur D17 et izi (écrans d'exemple du module), plus d'ancien modèle", ["d17.webp", "izi.webp", "flouci.webp", "wafacash.webp", "transfert2-d17.svg", "transfert2-izi.svg"].every(f => existsSync(join(root, "assets/paiement", f))) && /class="btn-appli"[^>]*><img src="\.\.\/assets\/paiement\/d17\.webp"/.test(lire("pass/index.html")) && /data-aide="izi"/.test(lire("pass/index.html")) && !/aide-transfert|Transfert d’argent|appli-btn/.test(lire("pass/index.html")));
   check("paiement simple et rassurant (règle commune du 08/10/2026) : 3 étapes numérotées, phrase de confiance, description de l'offre cachée quand « Paiement » est ouvert", /<ol class="paie-etapes">/.test(lire("pass/index.html")) && /class="paie-confiance"/.test(lire("pass/index.html")) && /class="avantages[^"]*masque-si-paiement/.test(lire("pass/index.html")) && lire("assets/style.css").includes(":has(> details.paiement[open]) > .masque-si-paiement{display:none}"));
   const wa = d.getElementById("pass-preuve");
   check("pass/ : bouton vert « J'ai payé : envoyer la capture du reçu » vers wa.me/21624321390, texte prérempli", !!wa && wa.classList.contains("btn-wa") &&
