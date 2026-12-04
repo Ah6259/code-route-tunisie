@@ -12,8 +12,8 @@ var REGLES_SITE = {
   // « Signaler une erreur » (WhatsApp) restent sur les questions et les leçons.
   relecture: false,
   annee: 2026,
-  verifie_le: "09/10/2026",
-  derniere_surveillance: "03/11/2026",
+  verifie_le: "04/12/2026",
+  derniere_surveillance: "04/12/2026",
   source: {
     url: "https://www.transport.tn/uploads/Loi/Route.pdf",
     taille: 2778492,
