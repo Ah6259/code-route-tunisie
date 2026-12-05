@@ -247,6 +247,23 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   });
 }
 
+/* DESIGN.1 (§ 77, décembre 2026) : rangée qui défile (menu du haut) -> classe « deborde-fin » tant qu'il reste à voir au bout */
+(function () {
+  var SEL = ".menu .wrap";
+  function maj() {
+    document.querySelectorAll(SEL).forEach(function (el) {
+      var reste = el.scrollWidth - el.clientWidth - Math.abs(el.scrollLeft);
+      el.classList.toggle("deborde-fin", reste > 4);
+    });
+  }
+  window.majDebordement = maj;                                    // crochet des tests
+  document.addEventListener("scroll", maj, true);
+  window.addEventListener("resize", maj);
+  window.addEventListener("load", maj);
+  function debut() { maj(); setTimeout(maj, 800); setTimeout(maj, 2500); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", debut); else debut();
+})();
+
 /* >>> vidéo de présentation : page video/ partagée par le bouton « Partager » (outil vidéos d'Ahmed) */
 /* Adresse du site (11 octobre 2026) : code.clicvia.com (racine « / ») ; l'ancienne adresse ah6259.github.io/code-route-tunisie/ redirige
    vers elle. BASE_SITE = dossier du site selon l'adresse ; GoatCounter garde le préfixe /code-route-tunisie (compteur commun). */
