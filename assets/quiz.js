@@ -88,7 +88,8 @@ function htmlExplication(q) {
   return `<div class="explication"><p>${esc(txt(q, "explication"))}</p>
     <p class="source"><b>${T("Source :", "المصدر:")}</b> ${ar ? `<bdi dir="ltr">${esc(q.source)}</bdi>` : esc(q.source)}</p></div>`;
 }
-function htmlProgres(i, total, droite) {
+function htmlProgres(i, total, droite, barreSeule) {
+  if (barreSeule) return `<div class="barre" aria-hidden="true"><span style="width:${(i / total * 100).toFixed(1)}%"></span></div>`;
   return `<div class="progres"><span>${T("Question", "السؤال")} ${frac(i + 1, total)}</span><span>${droite || ""}</span></div>
     <div class="barre" aria-hidden="true"><span style="width:${(i / total * 100).toFixed(1)}%"></span></div>`;
 }
@@ -320,15 +321,15 @@ function htmlStatistiques() {
 }
 // Comment se passe l'examen officiel (source : guides du permis, pas un texte officiel : on le dit, sans inventer de détail)
 function htmlExamenOfficiel() {
-  return `<section class="carte" id="examen-officiel">
-    <h2>${T("Comment se passe l'examen officiel", "كيف يجري الامتحان الرسمي")}</h2>
+  return `<details class="carte compact" id="examen-officiel">
+    <summary><h2>${T("Comment se passe l'examen officiel", "كيف يجري الامتحان الرسمي")}</h2></summary>
     <ul class="liste">
       <li>${T("Sur un <b>écran d'ordinateur</b> : pour chaque question, une photo de la situation, la question et 2 ou 3 réponses.", "على <b>شاشة حاسوب</b>: لكل سؤال صورة للوضعية، والسؤال، وإجابتان أو ثلاث.")}</li>
       <li>${T("Vous répondez avec un <b>boîtier à 3 boutons</b> : <b>rouge = A</b>, <b>orange = B</b>, <b>vert = C</b>. Dans notre examen blanc, les réponses ont les mêmes couleurs, pour vous habituer.", "تجيب بواسطة <b>جهاز صغير بثلاثة أزرار</b>: <b>الأحمر = أ</b>، <b>البرتقالي = ب</b>، <b>الأخضر = ج</b>. في امتحاننا التجريبي، للإجابات نفس الألوان لتتعوّد عليها.")}</li>
       <li>${T(`Environ ${EXAMEN.nb} questions, en à peu près une demi-heure selon les guides. La durée officielle n'est pas publiée.`, `حوالي ${nb(EXAMEN.nb)} سؤالًا، في نحو نصف ساعة حسب الأدلة. المدة الرسمية غير منشورة.`)}</li>
     </ul>
     <p class="petit doux">${T("Selon les guides du permis, pas selon un texte officiel de l'ATTT : demandez confirmation à votre auto-école.", "حسب أدلة رخصة السياقة، لا حسب نص رسمي للوكالة الفنية للنقل البري: اسأل مدرسة تعليم السياقة للتأكد.")}</p>
-  </section>`;
+  </details>`;
 }
 // Écran « examen gratuit du jour déjà utilisé »
 function htmlExamenUtilise() {
@@ -348,6 +349,8 @@ function htmlSeries() {
 }
 function rendreExamen() {
   const x = examen, zone = document.getElementById("quiz");
+  // décembre 2026, Ahmed : pendant l'examen, le texte et le dessin du bandeau sont cachés (la question monte en haut)
+  document.body.classList.toggle("examen-en-cours", x.etape !== "intro");
   if (x.etape === "intro") {
     const acces = accesExamen();
     if (acces === "bloque") { zone.innerHTML = htmlExamenUtilise(); return; }
@@ -356,17 +359,19 @@ function rendreExamen() {
       : `<p class="avert" id="acces-examen">${T("<b>Examen gratuit du jour</b> : 1 examen blanc gratuit par jour sur ce téléphone.", "<b>امتحان اليوم المجاني</b>: امتحان تجريبي مجاني واحد كل يوم على هذا الهاتف.")}</p>`;
     // Règle d'Ahmed : AUCUN bouton Pass tant que l'examen gratuit du jour n'est pas utilisé (il apparaît ensuite partout, jusqu'au lendemain)
     zone.innerHTML = `<section class="carte">
-      <h2>${T("Comment se passe l'examen blanc ?", "كيف يجري الامتحان التجريبي؟")}</h2>
+      ${noteAcces}
+      <div class="actions"><button class="btn large orange" type="button" id="commencer">${T("Nouvel examen au hasard", "امتحان جديد عشوائي")} ${ICONES.fleche}</button></div>
+      ${htmlSeries()}
+    </section>
+    <details class="carte compact" id="examen-blanc-info">
+      <summary><h2>${T("Comment se passe l'examen blanc ?", "كيف يجري الامتحان التجريبي؟")}</h2></summary>
       <ul class="liste">
         <li>${T(`<b>${EXAMEN.nb} questions</b> tirées au hasard, ${EXAMEN.parTheme} dans chacun des 10 thèmes.`, `<b>${nb(EXAMEN.nb)} سؤالًا</b> مختارة عشوائيًا، ${nb(EXAMEN.parTheme)} من كل محور من المحاور العشرة.`)}</li>
         <li>${T("Une ou plusieurs bonnes réponses par question : la réponse compte seulement si elle est complète.", "إجابة صحيحة واحدة أو أكثر لكل سؤال: لا تُحتسب الإجابة إلا إذا كانت كاملة.")}</li>
         <li>${T("Pas de correction pendant l'examen : vous verrez vos erreurs expliquées à la fin.", "لا تصحيح أثناء الامتحان: سترى أخطاءك مع الشرح في النهاية.")}</li>
         <li>${T(`Réussite à partir de <b>${EXAMEN.seuil} bonnes réponses sur ${EXAMEN.nb}</b>.`, `النجاح ابتداءً من <b>${nb(EXAMEN.seuil)} إجابة صحيحة من ${nb(EXAMEN.nb)}</b>.`)}</li>
       </ul>
-      ${noteAcces}
-      <div class="actions"><button class="btn large orange" type="button" id="commencer">${T("Nouvel examen au hasard", "امتحان جديد عشوائي")} ${ICONES.fleche}</button></div>
-      ${htmlSeries()}
-    </section>
+    </details>
     ${htmlExamenOfficiel()}
     ${acces === "pass" ? htmlStatistiques() : ""}`;
     document.getElementById("commencer").onclick = () => demarrerExamen(0);
@@ -377,12 +382,11 @@ function rendreExamen() {
     const q = x.questions[x.i];
     const nomSerie = x.serie ? `${T("Série", "سلسلة")} ${nb(x.serie)} · ` : "";
     zone.innerHTML = `<section class="carte protege" data-id="${q.id}">
-      <div class="chrono-ligne"><span class="doux">${nomSerie}${nomTheme(q.theme)}</span><span class="chrono" aria-label="${T("Temps écoulé", "الوقت المنقضي")}">⏱ <b id="chrono">${nb(mmss(Date.now() - x.debut))}</b></span></div>
-      ${htmlProgres(x.i, x.questions.length, "")}
+      <div class="chrono-ligne"><span class="doux">${nomSerie}${nomTheme(q.theme)}</span><span class="droite-chrono"><b class="q-num" id="q-num" aria-label="${T("Question", "السؤال")}">${frac(x.i + 1, x.questions.length)}</b><span class="chrono" aria-label="${T("Temps écoulé", "الوقت المنقضي")}">⏱ <b id="chrono">${nb(mmss(Date.now() - x.debut))}</b></span></span></div>
+      ${htmlProgres(x.i, x.questions.length, "", true)}
       <p class="question">${esc(txt(q, "question"))}</p>
     ${htmlSchema(q)}
       ${htmlEcouter()}
-      <p class="consigne">${CONSIGNE()}</p>
       ${htmlChoix(q, x.choisis, false, true)}
       <div class="actions"><button class="btn large" type="button" id="valider"${x.choisis.length ? "" : " disabled"}>${x.i + 1 < x.questions.length ? T("Valider et continuer", "تأكيد ومواصلة") : T("Terminer l'examen", "إنهاء الامتحان")} ${ICONES.fleche}</button></div>
       ${htmlSignalerQ(q)}

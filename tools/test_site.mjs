@@ -292,6 +292,25 @@ w = await page("examen/index.html"); d = w.document;
   if (QD) { w.eval("examen").questions[0] = QD; w.eval("rendreExamen()");
     check("examen : une 4e réponse (D) reste neutre (le boîtier n'a que 3 boutons)", !/bouton-/.test(d.querySelector('#quiz .choix-q[data-i="3"]').className)); }
   w.eval("examen.etape = 'intro'; rendreExamen()"); }
+// décembre 2026 (demande d'Ahmed) : séries d'abord, explications repliées dessous ; pendant l'examen : bandeau réduit au titre,
+// « 1/30 » à côté du chronomètre (sans le mot « Question »), plus de consigne sous la photo
+{ const we = await page("examen/index.html"), de = we.document, z = de.getElementById("quiz");
+  const ordre = [...z.children].map(e => e.id || e.tagName);
+  const info = de.getElementById("examen-blanc-info"), off = de.getElementById("examen-officiel");
+  check("examen : séries et bouton d'abord, puis « Comment se passe l'examen blanc ? » et « … officiel » repliés (details fermés)",
+    !!de.getElementById("series") && info && off && info.tagName === "DETAILS" && off.tagName === "DETAILS" && !info.open && !off.open &&
+    de.getElementById("series").compareDocumentPosition(info) & 4 && ordre.indexOf("examen-blanc-info") < ordre.indexOf("examen-officiel"));
+  check("examen (accueil de la page) : texte et dessin du bandeau visibles", !de.body.classList.contains("examen-en-cours"));
+  we.eval("demarrerExamen(0)");
+  const css = lire("assets/style.css"), lig = texte(de.querySelector("#quiz .chrono-ligne"));
+  check("examen en cours : texte et dessin du bandeau cachés (classe examen-en-cours + règle CSS)", de.body.classList.contains("examen-en-cours") &&
+    css.includes(".examen-en-cours .hero .intro,.examen-en-cours #ecran-examen{display:none}"));
+  check("examen en cours : « 1/30 » sur la ligne du chronomètre, sans le mot « Question »", /1\s*\/\s*30/.test(texte(de.getElementById("q-num"))) &&
+    !!de.querySelector("#quiz .chrono-ligne #q-num") && !/Question/.test(lig) && !de.querySelector("#quiz .progres"));
+  check("examen en cours : plus de phrase « Une ou plusieurs bonnes réponses » sous la photo", !de.querySelector("#quiz .consigne") && !/Une ou plusieurs bonnes réponses/.test(texte(z)));
+  check("accueil : titre « réussissez votre examen du premier coup », plus de paragraphe sous le titre (FR + AR)",
+    /réussissez votre examen du premier coup/.test(lire("index.html")) && !/<p class="intro">/.test(lire("index.html").split("<h1")[1].split("</section>")[0]) &&
+    /انجح في امتحان الكود من أول مرة/.test(lire("ar/index.html"))); }
 { const wa = await page("examen/index.html", { lang: "ar" }); wa.eval("demarrerExamen(0)");
   const b = [...wa.document.querySelectorAll("#quiz .choix-liste.boitier .choix-q")];
   check("examen en arabe : mêmes couleurs, lettres أ ب ج", b[0].classList.contains("bouton-rouge") && b[1].classList.contains("bouton-orange") && texte(b[0].querySelector(".lettre")) === "أ" && texte(b[1].querySelector(".lettre")) === "ب");

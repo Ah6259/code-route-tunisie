@@ -586,6 +586,15 @@ footer nav{gap:0 16px}
 footer nav a{min-height:44px;display:inline-flex;align-items:center}
 .deborde-fin{-webkit-mask-image:linear-gradient(to right,#000 78%,transparent);mask-image:linear-gradient(to right,#000 78%,transparent)}
 [dir="rtl"] .deborde-fin{-webkit-mask-image:linear-gradient(to left,#000 78%,transparent);mask-image:linear-gradient(to left,#000 78%,transparent)}
+/* décembre 2026, Ahmed : examen blanc — parties d'explication repliées et compactes ; pendant l'examen, bandeau réduit au titre ; « 1/30 » à côté du chrono */
+details.carte.compact{padding-top:12px;padding-bottom:12px}
+details.carte.compact>summary h2{margin:0;font-size:17px}
+details.carte.compact[open]>summary{margin-bottom:6px}
+details.carte.compact .liste{margin:0 0 6px}
+.examen-en-cours .hero .intro,.examen-en-cours #ecran-examen{display:none}
+.droite-chrono{flex:none;display:flex;align-items:center;gap:8px}
+.q-num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
 /*PAIEMENT-COMMUN-DEBUT*/
 /* ÉTAPE DE PAIEMENT COMMUNE (règle § 74) : recopiée depuis le module commun du Pass (pass-commun.js, bloc PAIEMENT) par synchroniser.py. NE PAS MODIFIER ICI. */
 .paie-applis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px;max-width:300px}
