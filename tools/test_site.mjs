@@ -707,6 +707,10 @@ async function boutonPartager() {
   }
 }
 
+
+// 06/12/2026 (Ahmed : « Comment ça marche ? » prend trop de place) : bloc COMPACT (§ 66) : replié au départ, titre + nombre d'étapes, détails dedans
+for (const f of ["index.html", "ar/index.html"])
+  check(`${f} : « Comment ça marche ? » compact (§ 66) : replié au départ, titre + nombre d'étapes`, /<section class="carte comment-pass" id="comment-pass">\s*<details class="comment-pli"><summary><h2>[\s\S]{0,120}?(?:Comment ça marche|كيف يعمل)[\s\S]{0,80}?<\/h2><span class="comment-n">[\s\S]{0,80}?(?:étapes|خطوات)[\s\S]{0,40}?<\/summary>[\s\S]*?class="etapes"[\s\S]*?<\/details>\s*<\/section>/.test(lire(f)));
 // DESIGN.1 (§ 77, décembre 2026, même règle que voiture.clicvia.com) : liens du pied à 44 px, rangée qui défile estompée au bout
 {
   const st = lire("assets/style.css"), pj = lire("assets/page.js");
@@ -900,6 +904,8 @@ async function nouvellesRubriques() {
     check(`${f} : formulaire d'achat juste sous l'offre, « J'ai un code » avant l'offre`,
       /<section class="offre-pro" id="offre">(?:(?!<section)[\s\S])*?<\/section>\s*<section class="carte abo" id="inscription"/.test(h)
       && h.indexOf('id="code-acces"') < h.indexOf('id="offre"') && h.indexOf('class="etapes"') > h.indexOf('id="pass-form"'));
+    check(`${f} : « Comment ça marche ? » compact (§ 66) : replié au départ, titre + nombre d'étapes, détails dedans`,
+      /<section class="carte comment-pass" id="comment-pass">\s*<details class="comment-pli"><summary><h2>[\s\S]{0,120}?(?:Comment ça marche|كيف يعمل)[\s\S]{0,80}?<\/h2><span class="comment-n">[\s\S]{0,80}?(?:étapes|خطوات)[\s\S]{0,40}?<\/summary>[\s\S]*?class="etapes"[\s\S]*?<\/details>\s*<\/section>/.test(h));
   }
   check("filigrane : adresse code.clicvia.com (jamais l'ancienne ah6259.github.io)", /%C2%A9 Code de la route Tunisie %C2%B7 code\.clicvia\.com%3C/.test(css) && !/ah6259\.github\.io/.test(css));
   check("impression / « Enregistrer en PDF » : page blanche « Contenu protégé »", /@media print\{\s*body \*\{visibility:hidden!important\}\s*body::before\{content:"Contenu protégé/.test(css));

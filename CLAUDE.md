@@ -388,3 +388,5 @@ Fichier lu automatiquement par Claude Code au début de chaque session dans ce d
   À 390 px : formulaire à 1 476 px au lieu de 1 937 (FR), 1 436 au lieu de 1 890 (AR). Version ?v=20261206b.
 - Cartes de prix 9 / 19 / 29 DT = vrais boutons (`button.tarif[data-choisir-formule]`, module commun `cartesFormules`) : elles cochent la même formule du
   formulaire, se marquent choisies (aria-pressed, bordure dorée qui suit), amènent au formulaire ; test « les 3 cartes de prix sont de vrais boutons » (FR + AR).
+- « Comment ça marche ? » COMPACT (règle commune § 66.6, Ahmed 06/12/2026) : `section.comment-pass` > `details.comment-pli` replié, titre + pastille « N étapes » ;
+  style en fin d'assets/style.css (avant PAIEMENT-COMMUN) ; test « compact (§ 66) » (vérifié par sabotage).
