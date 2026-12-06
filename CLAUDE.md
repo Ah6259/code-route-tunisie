@@ -380,3 +380,9 @@ Fichier lu automatiquement par Claude Code au début de chaque session dans ce d
   Bloc « DESIGN.1 » avant le bloc PAIEMENT-COMMUN d'assets/style.css (`footer nav a{min-height:44px}`, `.deborde-fin` estompé au bout, aussi en arabe) et avant le bloc vidéo
   d'assets/page.js (classe `deborde-fin` sur `.menu .wrap`). Test « DESIGN.1 » de tools/test_site.mjs (vérifié par sabotage). Version ?v=20261205a (relecture/ et video/ aussi).
   Rappel : jamais de date jj/mm/aaaa dans un commentaire d'assets/ (le test l'attrape).
+
+## 06/12/2026 — « Plus de confiance » sur le Pass (étude « Pass sans achat » d'Ahmed ; branche `retouches`, pas encore en ligne)
+- Vendeur nommé dans l'étape de paiement (module commun, texte `paieVendeur` : « Vendu par Clicvia (clicvia.com), éditeur de sites gratuits en Tunisie »).
+- Filigrane des images : « © Code de la route Tunisie · code.clicvia.com » (avant : ah6259.github.io) ; test « filigrane : adresse ».
+- pass/ : formulaire « Inscription » juste sous l'offre (avant « Comment ça marche ? ») ; « J'ai un code » reste en haut ; test « formulaire d'achat juste sous l'offre ».
+  À 390 px : formulaire à 1 476 px au lieu de 1 937 (FR), 1 436 au lieu de 1 890 (AR). Version ?v=20261206b.

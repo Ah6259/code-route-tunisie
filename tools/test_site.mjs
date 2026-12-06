@@ -877,6 +877,16 @@ async function nouvellesRubriques() {
   const css = lire("assets/style.css");
   check("filigrane « © Code de la route Tunisie » par-dessus les cartes protégées, les photos et l'image d'accueil (sans gêner les clics)",
     /\.protege::after,figure\.photo::after,\.hero-visuel::after\{[^}]*pointer-events:none[^}]*background-image:url\("data:image\/svg\+xml,[^"]*%C2%A9 Code de la route Tunisie/.test(css));
+  // 06/12/2026 (étude « Pass sans achat ») : le filigrane porte l'adresse ACTUELLE du site, jamais l'ancienne ah6259.github.io
+  // 06/12/2026 (étude « Pass sans achat », « plus de confiance ») : le formulaire d'achat est JUSTE sous le prix (offre), avant « Comment ça marche ? » ;
+  // la carte « J'ai un code » reste en haut, avant l'offre (FR et AR)
+  for (const f of ["pass/index.html", "ar/pass/index.html"]) {
+    const h = lire(f);
+    check(`${f} : formulaire d'achat juste sous l'offre, « J'ai un code » avant l'offre`,
+      /<section class="offre-pro" id="offre">(?:(?!<section)[\s\S])*?<\/section>\s*<section class="carte abo" id="inscription"/.test(h)
+      && h.indexOf('id="code-acces"') < h.indexOf('id="offre"') && h.indexOf('class="etapes"') > h.indexOf('id="pass-form"'));
+  }
+  check("filigrane : adresse code.clicvia.com (jamais l'ancienne ah6259.github.io)", /%C2%A9 Code de la route Tunisie %C2%B7 code\.clicvia\.com%3C/.test(css) && !/ah6259\.github\.io/.test(css));
   check("impression / « Enregistrer en PDF » : page blanche « Contenu protégé »", /@media print\{\s*body \*\{visibility:hidden!important\}\s*body::before\{content:"Contenu protégé/.test(css));
   { const wp = await page("lecons/index.html", { query: "&theme=1" }), h = wp.document.documentElement;
     wp.dispatchEvent(new wp.Event("blur"));
