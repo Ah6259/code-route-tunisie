@@ -382,7 +382,9 @@ Fichier lu automatiquement par Claude Code au début de chaque session dans ce d
   Rappel : jamais de date jj/mm/aaaa dans un commentaire d'assets/ (le test l'attrape).
 
 ## 06/12/2026 — « Plus de confiance » sur le Pass (étude « Pass sans achat » d'Ahmed ; branche `retouches`, pas encore en ligne)
-- Vendeur nommé dans l'étape de paiement (module commun, texte `paieVendeur` : « Vendu par Clicvia (clicvia.com), éditeur de sites gratuits en Tunisie »).
+- Vendeur nommé dans l'étape de paiement (module commun, texte `paieVendeur` : « Vendu par Clicvia (clicvia.com), éditeur de sites web en Tunisie »).
 - Filigrane des images : « © Code de la route Tunisie · code.clicvia.com » (avant : ah6259.github.io) ; test « filigrane : adresse ».
 - pass/ : formulaire « Inscription » juste sous l'offre (avant « Comment ça marche ? ») ; « J'ai un code » reste en haut ; test « formulaire d'achat juste sous l'offre ».
   À 390 px : formulaire à 1 476 px au lieu de 1 937 (FR), 1 436 au lieu de 1 890 (AR). Version ?v=20261206b.
+- Cartes de prix 9 / 19 / 29 DT = vrais boutons (`button.tarif[data-choisir-formule]`, module commun `cartesFormules`) : elles cochent la même formule du
+  formulaire, se marquent choisies (aria-pressed, bordure dorée qui suit), amènent au formulaire ; test « les 3 cartes de prix sont de vrais boutons » (FR + AR).

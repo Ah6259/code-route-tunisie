@@ -392,6 +392,12 @@ html[dir="rtl"] .btn-pass-grand svg{transform:scaleX(-1)}
 .tarif b{display:block;font-size:22px;color:var(--p);line-height:1.2}
 .tarif > span{font-size:13px;font-weight:700;color:var(--doux)}
 .tarif.conseille{border-color:#F2B33D}
+/* cartes de prix = vrais boutons (Ahmed) : elles cochent la formule du formulaire ; la bordure dorée suit la formule choisie */
+button.tarif{font:inherit;color:inherit;cursor:pointer;display:block;width:100%;-webkit-tap-highlight-color:transparent}
+.tarifs:has(.tarif[aria-pressed="true"]) .tarif.conseille:not([aria-pressed="true"]){border-color:var(--ligne)}
+.tarifs .tarif[aria-pressed="true"]{border-color:#F2B33D;box-shadow:0 0 0 2px #F2B33D}
+.tarif:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+button.tarif:active{transform:translateY(1px)}
 .avantages{margin:0 0 10px;padding-inline-start:20px}
 .avantages li{margin:5px 0}
 .petit{font-size:13px;color:var(--doux);margin:6px 0 0}

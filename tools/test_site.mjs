@@ -690,7 +690,22 @@ async function boutonPartager() {
     && !/brancherFormulairePass|nouveauCodeCommande|envoyerEmail|reprendreCommande/.test(lire("assets/pass.js")));
   const wm = await page("pass/index.html");
   check(`module commun du Pass : branché sur le formulaire (version ${wm.PassCommun && wm.PassCommun.version}), réglage du site « code-route »`,
-    !!wm.PassCommun && wm.PassCommun.reglage && wm.PassCommun.reglage.site === "code-route" && wm.document.getElementById("pass-form").getAttribute("data-branche") === "1"); }
+    !!wm.PassCommun && wm.PassCommun.reglage && wm.PassCommun.reglage.site === "code-route" && wm.document.getElementById("pass-form").getAttribute("data-branche") === "1");
+  // 06/12/2026 (Ahmed : « 9 DT / 19 DT / 29 DT ressemblent à des boutons mais ne font rien ») : chaque carte de prix est un VRAI bouton qui
+  // coche la même formule dans le formulaire (montant, pour_activer, e-mail restent justes), se marque choisie, met le curseur sur la case (FR + AR)
+  for (const lang of ["fr", "ar"]) {
+    const wc = await page("pass/index.html", { lang }), dc = wc.document, cartes = [...dc.querySelectorAll("#tarifs button.tarif[data-choisir-formule]")];
+    const valeurs = [...dc.querySelectorAll('#pass-form input[name="formule"]')].map(x => x.value);
+    let bon = cartes.length === 3 && cartes.every(c => c.type === "button" && valeurs.includes(c.getAttribute("data-choisir-formule")));
+    for (const c of cartes) {
+      c.click();
+      const coche = dc.querySelector('#pass-form input[name="formule"]:checked');
+      bon = bon && coche && coche.value === c.getAttribute("data-choisir-formule") && c.getAttribute("aria-pressed") === "true"
+        && cartes.filter(x => x.getAttribute("aria-pressed") === "true").length === 1 && dc.activeElement === coche;
+    }
+    check(`pass/ (${lang}) : les 3 cartes de prix sont de vrais boutons : toucher « 19 DT » coche « 30 jours - 19 DT » dans le formulaire, carte marquée, curseur sur la case`, !!bon);
+  }
+}
 
 // DESIGN.1 (§ 77, décembre 2026, même règle que voiture.clicvia.com) : liens du pied à 44 px, rangée qui défile estompée au bout
 {
