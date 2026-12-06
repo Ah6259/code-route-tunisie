@@ -381,7 +381,7 @@ Fichier lu automatiquement par Claude Code au début de chaque session dans ce d
   d'assets/page.js (classe `deborde-fin` sur `.menu .wrap`). Test « DESIGN.1 » de tools/test_site.mjs (vérifié par sabotage). Version ?v=20261205a (relecture/ et video/ aussi).
   Rappel : jamais de date jj/mm/aaaa dans un commentaire d'assets/ (le test l'attrape).
 
-## 06/12/2026 — « Plus de confiance » sur le Pass (étude « Pass sans achat » d'Ahmed ; branche `retouches`, pas encore en ligne)
+## 06/12/2026 — « Plus de confiance » sur le Pass (étude « Pass sans achat » d'Ahmed ; EN LIGNE le 06/12/2026, tests verts)
 - Vendeur nommé dans l'étape de paiement (module commun, texte `paieVendeur` : « Vendu par Clicvia (clicvia.com), éditeur de sites web en Tunisie »).
 - Filigrane des images : « © Code de la route Tunisie · code.clicvia.com » (avant : ah6259.github.io) ; test « filigrane : adresse ».
 - pass/ : formulaire « Inscription » juste sous l'offre (avant « Comment ça marche ? ») ; « J'ai un code » reste en haut ; test « formulaire d'achat juste sous l'offre ».
@@ -390,3 +390,9 @@ Fichier lu automatiquement par Claude Code au début de chaque session dans ce d
   formulaire, se marquent choisies (aria-pressed, bordure dorée qui suit), amènent au formulaire ; test « les 3 cartes de prix sont de vrais boutons » (FR + AR).
 - « Comment ça marche ? » COMPACT (règle commune § 66.6, Ahmed 06/12/2026) : `section.comment-pass` > `details.comment-pli` replié, titre + pastille « N étapes » ;
   style en fin d'assets/style.css (avant PAIEMENT-COMMUN) ; test « compact (§ 66) » (vérifié par sabotage).
+
+## 06/12/2026 — accueil et page Examen allégés (captures d'Ahmed ; EN LIGNE le 06/12/2026)
+- Accueil (`tools/sources/index.html`) : H1 « Code de la route Tunisie {{ANNEE}} : réussissez votre examen du premier coup » / « قانون الطرقات تونس: انجح في امتحان الكود من أول مرة » ; paragraphe d'intro retiré.
+- examen/ (`assets/quiz.js`) : « Comment se passe l'examen blanc ? » SOUS les séries et « Comment se passe l'examen officiel ? » en `details.carte.compact` repliés ;
+  pendant l'examen (`body.examen-en-cours`) le bandeau du haut et l'écran d'accueil sont cachés ; phrase sous la photo de la question retirée (gardée en entraînement) ;
+  « 1/30 » (`.q-num`) sur la ligne du chrono (`.droite-chrono`). Tests dans test_site.mjs (425). Version 20261206a.
