@@ -396,3 +396,15 @@ Fichier lu automatiquement par Claude Code au début de chaque session dans ce d
 - examen/ (`assets/quiz.js`) : « Comment se passe l'examen blanc ? » SOUS les séries et « Comment se passe l'examen officiel ? » en `details.carte.compact` repliés ;
   pendant l'examen (`body.examen-en-cours`) le bandeau du haut et l'écran d'accueil sont cachés ; phrase sous la photo de la question retirée (gardée en entraînement) ;
   « 1/30 » (`.q-num`) sur la ligne du chrono (`.droite-chrono`). Tests dans test_site.mjs (425). Version 20261206a.
+
+## 10/12/2026 — LANGUES.LIENS (Bing montrait une langue pour les recherches de l'autre ; même réparation que Documents « BING.FR »)
+- Cause : le <head> était juste (hreflang, canonical, lang) mais aucune page n'avait de lien <a> lisible SANS script vers l'autre langue
+  (bouton fabriqué par assets/page.js) ; ni `<meta http-equiv="content-language">`, ni xhtml:link dans le plan ; titres français jusqu'à 70,
+  descriptions jusqu'à 169.
+- Réparation (générateur `tools/construire.py`) : `tete_langues(chemin, langue)` ajoute content-language ; `lien_autre_langue()` met
+  `<p class="autre-langue"><a href hreflang rel="alternate">` à la fin du <main> (texte dans la langue de la page ; la page vidéo ne le garde
+  pas) ; plan du site avec xmlns:xhtml + xhtml:link fr / ar / x-default ; `tient_toujours()` bloque un titre français > 60 ou une description
+  > 155 (fr et ar, avec « 2026-2027 ») ; titre_seo / desc_seo sans « … ». Titres et descriptions raccourcis dans tools/sources/ ; style
+  `.autre-langue` (44 px) ; `?v=20261210l`.
+- Test qui bloque (test_site.mjs « LANGUES.LIENS », vérifié par sabotage du générateur). Contrôle en ligne :
+  `python "outils visibilite/liens_langues.py" code --pages 4` (projets-ahmed) -> « LIENS LANGUES : OK ».

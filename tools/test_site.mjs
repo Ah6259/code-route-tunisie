@@ -607,6 +607,32 @@ check("toutes les pages : lien vers le manifeste, icône iPhone et theme-color",
 check(`plan du site : ${PAGES_PUBLIQUES.length} pages publiques + ${PAGES_AR.length} pages arabes (sans relecture/), toutes datées`, (lire("sitemap.xml").match(/<loc>https:\/\/code\.clicvia\.com\//g) || []).length === PAGES_PUBLIQUES.length + PAGES_AR.length && !lire("sitemap.xml").includes("relecture")
   && PAGES_AR.every(p => lire("sitemap.xml").includes(`<loc>https://code.clicvia.com/${p.replace("index.html", "")}</loc>`)) && (lire("sitemap.xml").match(/<lastmod>/g) || []).length === PAGES_PUBLIQUES.length + PAGES_AR.length);
 check("robots.txt indique le plan du site", lire("robots.txt").includes("code.clicvia.com/sitemap.xml"));
+// LANGUES.LIENS (10/12/2026, même réparation que Documents « BING.FR ») : Bing montrait la page d'une langue aux recherches de l'autre (aucun
+// lien <a> lisible SANS script vers l'autre langue, bouton fabriqué par page.js). Sur toutes les pages publiques (relecture/ noindex exclue) :
+// lien <a hreflang rel="alternate"> dans .autre-langue vers chaque autre version du <head>, texte dans la langue de la page,
+// <meta http-equiv="content-language"> = <html lang>, titre <= 60 (fr) / 70 (ar) sans « … », description 40-155 ; plan du site avec xhtml:link.
+{ const SITE = "https://code.clicvia.com/", ARABE = /[\u0600-\u06FF]/, pb = [], toutes = [];
+  const dec = x => x.replace(/&#x27;|&#39;|&apos;/g, "'").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+  (function parcourir(d, rel) { for (const f of readdirSync(d)) { if (["node_modules", ".git", "tools", "assets", "donnees", "captures", "relecture"].includes(f)) continue;
+    const c = join(d, f), r = rel ? rel + "/" + f : f; if (statSync(c).isDirectory()) parcourir(c, r); else if (f === "index.html") toutes.push(r); } })(root, "");
+  for (const p of toutes) { const h = lire(p);
+    const L = (h.match(/<html[^>]* lang="(fr|ar)"/) || [])[1]; if (!L) { pb.push(p + " : <html lang> fr/ar"); continue; }
+    if ((h.match(/<meta http-equiv="content-language" content="([^"]*)">/) || [])[1] !== L) pb.push(p + " : content-language");
+    const t = dec((h.match(/<title>([^<]*)<\/title>/) || [])[1] || ""), d = dec((h.match(/<meta name="description" content="([^"]*)">/) || [])[1] || "");
+    if (t.length > (L === "ar" ? 70 : 60) || t.length < 10 || /…|\.\.\./.test(t)) pb.push(`${p} : titre ${t.length} « ${t} »`);
+    if (d.length > 155 || d.length < 40) pb.push(`${p} : description ${d.length}`);
+    const url = SITE + p.replace(/index\.html$/, "");
+    for (const [, hl, cible] of h.matchAll(/<link rel="alternate" hreflang="(fr|ar)" href="([^"]*)">/g)) { if (hl === L) continue;
+      const liens = [...h.matchAll(/<p class="autre-langue"><a href="([^"]*)" hreflang="([^"]*)" rel="alternate">([^<]*)<\/a><\/p>/g)].filter(m => m[2] === hl);
+      if (liens.length !== 1 || new URL(liens[0][1], url).href !== cible || (L === "ar") !== ARABE.test(liens[0][3])) pb.push(`${p} : lien lisible vers la page ${hl}`); } }
+  check(`LANGUES.LIENS : ${toutes.length} pages — lien <a hreflang> vers l'autre langue, content-language, titre <= 60/70 sans « … », description 40-155`
+    + (pb.length ? ` — ${pb.length} : ` + pb.slice(0, 5).join(" ; ") : ""), toutes.length >= 21 && pb.length === 0);
+  const sm = lire("sitemap.xml"), blocs = [...sm.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(m => m[1]).filter(b => !/<loc>[^<]*\/video\//.test(b)), mauvais = [];
+  for (const b of blocs) { const loc = b.match(/<loc>([^<]*)<\/loc>/)[1], c = loc.slice(SITE.length).replace(/^ar\//, ""), h = lire(loc.slice(SITE.length) + "index.html");
+    for (const [hl, u] of [["fr", SITE + c], ["ar", SITE + "ar/" + c], ["x-default", SITE + c]])
+      if (!b.includes(`<xhtml:link rel="alternate" hreflang="${hl}" href="${u}"/>`) || !h.includes(`<link rel="alternate" hreflang="${hl}" href="${u}">`)) { mauvais.push(loc + " " + hl); break; } }
+  check("LANGUES.LIENS : plan du site avec xmlns:xhtml et, pour chaque adresse, xhtml:link fr / ar / x-default = <head>" + (mauvais.length ? " — " + mauvais.slice(0, 4).join(" | ") : ""),
+    /xmlns:xhtml="http:\/\/www\.w3\.org\/1999\/xhtml"/.test(sm) && blocs.length >= 18 && !mauvais.length); }
 check("LICENSE tous droits réservés", lire("LICENSE").includes("Tous droits réservés"));
 check(".gitignore : node_modules et captures", /node_modules\//.test(lire(".gitignore")) && /captures\//.test(lire(".gitignore")));
 const tests = existsSync(join(root, ".github/workflows/tests.yml")) ? lire(".github/workflows/tests.yml") : "";

@@ -1,24 +1,64 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://code.clicvia.com/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://code.clicvia.com/a-propos/</loc><lastmod>2026-11-30</lastmod></url>
-  <url><loc>https://code.clicvia.com/amendes/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://code.clicvia.com/entrainement/</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://code.clicvia.com/examen/</loc><lastmod>2026-11-22</lastmod></url>
-  <url><loc>https://code.clicvia.com/lecons/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://code.clicvia.com/panneaux/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://code.clicvia.com/pass/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://code.clicvia.com/pass/conditions/</loc><lastmod>2026-11-30</lastmod></url>
-  <url><loc>https://code.clicvia.com/permis/</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://code.clicvia.com/ar/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://code.clicvia.com/ar/a-propos/</loc><lastmod>2026-11-30</lastmod></url>
-  <url><loc>https://code.clicvia.com/ar/amendes/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://code.clicvia.com/ar/entrainement/</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://code.clicvia.com/ar/examen/</loc><lastmod>2026-11-22</lastmod></url>
-  <url><loc>https://code.clicvia.com/ar/lecons/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://code.clicvia.com/ar/panneaux/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://code.clicvia.com/ar/pass/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://code.clicvia.com/ar/pass/conditions/</loc><lastmod>2026-11-30</lastmod></url>
-  <url><loc>https://code.clicvia.com/ar/permis/</loc><lastmod>2026-11-28</lastmod></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://code.clicvia.com/</loc><lastmod>2026-12-10</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://code.clicvia.com/"/><xhtml:link rel="alternate" hreflang="ar" href="https://code.clicvia.com/ar/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://code.clicvia.com/"/>
+  </url>
+  <url><loc>https://code.clicvia.com/a-propos/</loc><lastmod>2026-12-10</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://code.clicvia.com/a-propos/"/><xhtml:link rel="alternate" hreflang="ar" href="https://code.clicvia.com/ar/a-propos/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://code.clicvia.com/a-propos/"/>
+  </url>
+  <url><loc>https://code.clicvia.com/amendes/</loc><lastmod>2026-12-10</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://code.clicvia.com/amendes/"/><xhtml:link rel="alternate" hreflang="ar" href="https://code.clicvia.com/ar/amendes/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://code.clicvia.com/amendes/"/>
+  </url>
+  <url><loc>https://code.clicvia.com/entrainement/</loc><lastmod>2026-12-10</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://code.clicvia.com/entrainement/"/><xhtml:link rel="alternate" hreflang="ar" href="https://code.clicvia.com/ar/entrainement/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://code.clicvia.com/entrainement/"/>
+  </url>
+  <url><loc>https://code.clicvia.com/examen/</loc><lastmod>2026-12-10</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://code.clicvia.com/examen/"/><xhtml:link rel="alternate" hreflang="ar" href="https://code.clicvia.com/ar/examen/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://code.clicvia.com/examen/"/>
+  </url>
+  <url><loc>https://code.clicvia.com/lecons/</loc><lastmod>2026-12-10</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://code.clicvia.com/lecons/"/><xhtml:link rel="alternate" hreflang="ar" href="https://code.clicvia.com/ar/lecons/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://code.clicvia.com/lecons/"/>
+  </url>
+  <url><loc>https://code.clicvia.com/panneaux/</loc><lastmod>2026-12-10</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://code.clicvia.com/panneaux/"/><xhtml:link rel="alternate" hreflang="ar" href="https://code.clicvia.com/ar/panneaux/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://code.clicvia.com/panneaux/"/>
+  </url>
+  <url><loc>https://code.clicvia.com/pass/</loc><lastmod>2026-12-10</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://code.clicvia.com/pass/"/><xhtml:link rel="alternate" hreflang="ar" href="https://code.clicvia.com/ar/pass/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://code.clicvia.com/pass/"/>
+  </url>
+  <url><loc>https://code.clicvia.com/pass/conditions/</loc><lastmod>2026-12-10</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://code.clicvia.com/pass/conditions/"/><xhtml:link rel="alternate" hreflang="ar" href="https://code.clicvia.com/ar/pass/conditions/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://code.clicvia.com/pass/conditions/"/>
+  </url>
+  <url><loc>https://code.clicvia.com/permis/</loc><lastmod>2026-12-10</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://code.clicvia.com/permis/"/><xhtml:link rel="alternate" hreflang="ar" href="https://code.clicvia.com/ar/permis/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://code.clicvia.com/permis/"/>
+  </url>
+  <url><loc>https://code.clicvia.com/ar/</loc><lastmod>2026-12-10</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://code.clicvia.com/"/><xhtml:link rel="alternate" hreflang="ar" href="https://code.clicvia.com/ar/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://code.clicvia.com/"/>
+  </url>
+  <url><loc>https://code.clicvia.com/ar/a-propos/</loc><lastmod>2026-12-10</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://code.clicvia.com/a-propos/"/><xhtml:link rel="alternate" hreflang="ar" href="https://code.clicvia.com/ar/a-propos/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://code.clicvia.com/a-propos/"/>
+  </url>
+  <url><loc>https://code.clicvia.com/ar/amendes/</loc><lastmod>2026-12-10</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://code.clicvia.com/amendes/"/><xhtml:link rel="alternate" hreflang="ar" href="https://code.clicvia.com/ar/amendes/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://code.clicvia.com/amendes/"/>
+  </url>
+  <url><loc>https://code.clicvia.com/ar/entrainement/</loc><lastmod>2026-12-10</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://code.clicvia.com/entrainement/"/><xhtml:link rel="alternate" hreflang="ar" href="https://code.clicvia.com/ar/entrainement/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://code.clicvia.com/entrainement/"/>
+  </url>
+  <url><loc>https://code.clicvia.com/ar/examen/</loc><lastmod>2026-12-10</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://code.clicvia.com/examen/"/><xhtml:link rel="alternate" hreflang="ar" href="https://code.clicvia.com/ar/examen/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://code.clicvia.com/examen/"/>
+  </url>
+  <url><loc>https://code.clicvia.com/ar/lecons/</loc><lastmod>2026-12-10</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://code.clicvia.com/lecons/"/><xhtml:link rel="alternate" hreflang="ar" href="https://code.clicvia.com/ar/lecons/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://code.clicvia.com/lecons/"/>
+  </url>
+  <url><loc>https://code.clicvia.com/ar/panneaux/</loc><lastmod>2026-12-10</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://code.clicvia.com/panneaux/"/><xhtml:link rel="alternate" hreflang="ar" href="https://code.clicvia.com/ar/panneaux/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://code.clicvia.com/panneaux/"/>
+  </url>
+  <url><loc>https://code.clicvia.com/ar/pass/</loc><lastmod>2026-12-10</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://code.clicvia.com/pass/"/><xhtml:link rel="alternate" hreflang="ar" href="https://code.clicvia.com/ar/pass/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://code.clicvia.com/pass/"/>
+  </url>
+  <url><loc>https://code.clicvia.com/ar/pass/conditions/</loc><lastmod>2026-12-10</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://code.clicvia.com/pass/conditions/"/><xhtml:link rel="alternate" hreflang="ar" href="https://code.clicvia.com/ar/pass/conditions/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://code.clicvia.com/pass/conditions/"/>
+  </url>
+  <url><loc>https://code.clicvia.com/ar/permis/</loc><lastmod>2026-12-10</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://code.clicvia.com/permis/"/><xhtml:link rel="alternate" hreflang="ar" href="https://code.clicvia.com/ar/permis/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://code.clicvia.com/permis/"/>
+  </url>
   <url><loc>https://code.clicvia.com/video/</loc><lastmod>2026-10-21</lastmod></url>
 </urlset>

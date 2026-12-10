@@ -92,11 +92,11 @@ def titre_seo(t, maxi=70, suffixes=(" | Code de la route Tunisie", " | " + NOM_A
         i = t.rfind(sep, 0, place)
         if i >= 38:
             return t[:i].rstrip(" ,;:—-،") + suffixe
-    return t[:place - 1].rsplit(" ", 1)[0].rstrip(" ,;:—-،(") + "…" + suffixe
+    return t[:place + 1].rsplit(" ", 1)[0].rstrip(" ,;:—-،(") + suffixe     # LANGUES.LIENS (10/12/2026) : jamais de « … »
 
 
-def desc_seo(d, maxi=165):
-    """Description <= 165 caractères : fin de la dernière phrase entière, sinon dernier mot + « … »."""
+def desc_seo(d, maxi=155):
+    """Description <= 155 caractères (LANGUES.LIENS 10/12/2026 ; avant 165) : fin de la dernière phrase entière, sinon dernier mot, sans « … »."""
     d = " ".join(str(d).split())
     if len(d) <= maxi:
         return d
@@ -104,7 +104,7 @@ def desc_seo(d, maxi=165):
     i = max(coupe.rfind(". "), coupe.rfind(" ! "), coupe.rfind(" ? "), coupe.rfind("؟ "), coupe.rfind("۔ "))
     if i >= 60:
         return coupe[:i + 1].strip()
-    return coupe[:maxi - 1].rsplit(" ", 1)[0].rstrip(" ,;:—-(،") + "…"
+    return coupe.rsplit(" ", 1)[0].rstrip(" ,;:—-(،") + "."
 
 
 def retirer_langue(page, autre):
@@ -199,10 +199,22 @@ def attributs_langue(page, lang):
     return re.sub(r"<[a-zA-Z][^<>]*>", balise, page)
 
 
-def tete_langues(chemin):
+def tete_langues(chemin, langue):
+    """hreflang fr / ar / x-default ; LANGUES.LIENS (10/12/2026) : + <meta http-equiv="content-language"> (Bing le lit avant hreflang)."""
     fr, ar = URL_SITE + chemin, URL_SITE + "ar/" + chemin
-    return (f'<link rel="alternate" hreflang="fr" href="{fr}">\n<link rel="alternate" hreflang="ar" href="{ar}">\n'
+    return (f'<meta http-equiv="content-language" content="{langue}">\n'
+            f'<link rel="alternate" hreflang="fr" href="{fr}">\n<link rel="alternate" hreflang="ar" href="{ar}">\n'
             f'<link rel="alternate" hreflang="x-default" href="{fr}">')
+
+
+def lien_autre_langue(page, chemin, langue, vers):
+    """LANGUES.LIENS (10/12/2026, même réparation que Documents « BING.FR ») : Bing montrait la page d'une langue aux recherches de l'autre :
+    aucun lien <a> lisible SANS script vers l'autre langue (le bouton de langue est fabriqué par assets/page.js). Lien visible (44 px,
+    style .autre-langue) à la fin du <main> (la page vidéo, qui remplace le <main> de À propos, ne le garde pas) ; texte dans la langue de la page."""
+    if page.count("</main>") != 1:
+        raise SystemExit(f"ÉCHEC - {chemin or 'accueil'} : un seul </main> attendu (lien vers l'autre langue)")
+    hl, txt = ("fr", "هذه الصفحة بالفرنسية") if langue == "ar" else ("ar", "Cette page en arabe")
+    return page.replace("</main>", f'<p class="autre-langue"><a href="{vers or "./"}" hreflang="{hl}" rel="alternate">{txt}</a></p>\n</main>', 1)
 
 
 def versions(source, chemin, miroir):
@@ -213,19 +225,20 @@ def versions(source, chemin, miroir):
     racine = m.group(1)                                   # "" pour l'accueil, "../" pour lecons/, "../../" pour pass/conditions/
     source = PCT.remplir_paiement(source, PARCOURS, PAIEMENT)   # étape de paiement commune (module commun, § 74)
     source = PCT.remplir(source, PARCOURS)                # textes communs du parcours d'achat (module commun)
-    tete = tete_langues(chemin)
     vers_ar = racine + "ar/" + chemin                    # bouton de langue : adresse relative de l'autre version
     vers_fr = "../" + racine + chemin
 
     fr = attributs_langue(retirer_langue(source, "ar"), "fr")
     fr = fr.replace(m.group(0), f'<html translate="no" lang="fr" dir="ltr" data-racine="{racine}" data-langue-fixe="fr" data-autre-langue="{vers_ar}">', 1)
-    fr = fr.replace('<link rel="canonical"', tete + '\n<link rel="canonical"', 1)
+    fr = fr.replace('<link rel="canonical"', tete_langues(chemin, "fr") + '\n<link rel="canonical"', 1)
+    fr = lien_autre_langue(fr, chemin, "fr", vers_ar)
 
     ar = attributs_langue(retirer_langue(source, "fr"), "ar")
     ar = _reecrire_liens(ar, chemin, miroir)
+    ar = lien_autre_langue(ar, chemin, "ar", vers_fr)
     ar = ar.replace(m.group(0), f'<html translate="no" lang="ar" dir="rtl" data-racine="../{racine}" data-site="{racine}" data-langue-fixe="ar" data-autre-langue="{vers_fr}">', 1)
     url_ar = URL_SITE + "ar/" + chemin
-    ar = re.sub(r'<link rel="canonical" href="[^"]*">', lambda x: tete + f'\n<link rel="canonical" href="{url_ar}">', ar, count=1)
+    ar = re.sub(r'<link rel="canonical" href="[^"]*">', lambda x: tete_langues(chemin, "ar") + f'\n<link rel="canonical" href="{url_ar}">', ar, count=1)
     ar = re.sub(r'<meta property="og:url" content="[^"]*">', f'<meta property="og:url" content="{url_ar}">', ar, count=1)
     ar = re.sub(r'<script type="application/ld\+json">.*?</script>\n?', "", ar, flags=re.S)   # FAQ Google écrite en français : pas sur la page arabe
     titre_ar, desc_ar = (ANNEE.remplacer(x) for x in TEXTES_AR.get(chemin, ("", "")))
@@ -274,8 +287,13 @@ def sitemap(chemins, changes):
     for c in chemins + [("ar/" + c) for c in chemins] + ["video/"]:
         loc = URL_SITE + c
         date = auj if c in changes or loc not in anciennes else (anciennes[loc] or auj)
-        lignes.append(f"  <url><loc>{loc}</loc><lastmod>{date}</lastmod></url>")
-    contenu = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(lignes) + "\n</urlset>\n"
+        # LANGUES.LIENS (10/12/2026) : chaque page cite ses deux langues (xhtml:link fr / ar / x-default = fr), comme son <head>
+        b = c[3:] if c.startswith("ar/") else c
+        alt = ("" if c == "video/" else f'\n    <xhtml:link rel="alternate" hreflang="fr" href="{URL_SITE}{b}"/><xhtml:link rel="alternate" hreflang="ar" '
+               f'href="{URL_SITE}ar/{b}"/><xhtml:link rel="alternate" hreflang="x-default" href="{URL_SITE}{b}"/>\n  ')
+        lignes.append(f"  <url><loc>{loc}</loc><lastmod>{date}</lastmod>{alt}</url>")
+    contenu = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+               + "\n".join(lignes) + "\n</urlset>\n")
     # plan Google du 25/11/2026 (B.2) : date du dernier VRAI changement du contenu (empreinte gardée dans donnees/lastmod.json,
     # outil commun tools/lastmod.py) ; un ?v= ou un menu changé ne change plus la date ; une page noindex sort du plan
     contenu = lastmod.honnete(contenu, RACINE, URL_SITE, "donnees/lastmod.json", ecrire_memoire=not VERIFIER)
@@ -288,11 +306,13 @@ def tient_toujours(source, chemin):
     longue = source.replace(ANNEE.MARQUE, ANNEE.FORME_LA_PLUS_LONGUE)
     t = H.unescape((re.search(r"<title>(.*?)</title>", longue, re.S) or [None, ""])[1])
     d = H.unescape((re.search(r'<meta name="description" content="([^"]*)"', longue) or [None, ""])[1])
-    if len(t) > 70:
+    if len(t) > 60:                                       # LANGUES.LIENS (10/12/2026) : titre français <= 60, description <= 155
         fautes.append(f"titre de {len(t)} caractères avec « {ANNEE.FORME_LA_PLUS_LONGUE} »")
-    if len(d) > 165:
+    if len(d) > 155 or len(d) < 40:
         fautes.append(f"description de {len(d)} caractères avec « {ANNEE.FORME_LA_PLUS_LONGUE} »")
     ta, da = TEXTES_AR.get(chemin, ("", ""))
+    if len(da.replace(ANNEE.MARQUE, ANNEE.FORME_LA_PLUS_LONGUE)) > 155:
+        fautes.append("description arabe > 155 caractères")
     if ANNEE.MARQUE in ta and len(titre_seo(ta.replace(ANNEE.MARQUE, ANNEE.FORME_LA_PLUS_LONGUE))) != len(ta.replace(ANNEE.MARQUE, ANNEE.FORME_LA_PLUS_LONGUE)):
         fautes.append("titre arabe coupé avec « 2026-2027 »")
     if fautes:
