@@ -408,3 +408,4 @@ Fichier lu automatiquement par Claude Code au début de chaque session dans ce d
   `.autre-langue` (44 px) ; `?v=20261210l`.
 - Test qui bloque (test_site.mjs « LANGUES.LIENS », vérifié par sabotage du générateur). Contrôle en ligne :
   `python "outils visibilite/liens_langues.py" code --pages 4` (projets-ahmed) -> « LIENS LANGUES : OK ».
+- **§ 60 (10/12/2026) : scripts en `defer`** dans toutes les pages de `tools/sources/` (ils se chargeaient un par un dans <head> : accueil 3,7 s en local, 5 à 21 s en ligne -> 1,9 s). Nouveau script = `<script src="…" defer></script>` ; test « § 60 » de tools/test_site.mjs.

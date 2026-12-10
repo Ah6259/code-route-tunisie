@@ -590,6 +590,11 @@ for (const p of PAGES_AR) {
   check(`${p} : même version ?v= que les autres pages, manifeste, icône iPhone, image d'aperçu`, new Set(s.match(/\?v=\d+\w/g)).size === 1 && s.match(/\?v=(\d+\w)/)[1] === lire("index.html").match(/\?v=(\d+\w)/)[1]
     && s.includes('<link rel="manifest" href="' + "../".repeat(p.split("/").length - 1) + 'manifest.webmanifest">') && s.includes('property="og:image" content="https://code.clicvia.com/assets/og-image-v4.jpg"'));
 }
+// § 60 (10/12/2026) : page prête <= 5 s au téléphone -> aucun script du site qui bloque l'affichage dans les pages fabriquées
+// (FR et AR) : tous en « defer » dans tools/sources/ (10 scripts chargés un par un dans <head> : accueil 3,7 s en local, 5 à 21 s en ligne)
+{ const pages = ["index.html", "ar/index.html", "entrainement/index.html", "examen/index.html", "lecons/index.html", "pass/index.html", "ar/pass/index.html", "amendes/index.html", "panneaux/index.html"].filter(f => existsSync(join(root, f)));
+  const ko = pages.flatMap(f => [...lire(f).matchAll(/<script\b[^>]*\ssrc="(?!https?:|\/404)([^"]+)"[^>]*>/g)].filter(m => !/\s(defer|async)\b/.test(m[0])).map(m => f + " : " + m[1]));
+  check("§ 60 : aucun script qui bloque l'affichage (defer) dans " + pages.length + " pages" + (ko.length ? " : " + ko.slice(0, 3).join(", ") : ""), pages.length >= 8 && !ko.length); }
 const ld = JSON.parse(lire("index.html").match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
 check("FAQ Google (JSON-LD) valide sur l'accueil", ld["@type"] === "FAQPage" && ld.mainEntity.length >= 3);
 check("image d'aperçu, logo et icône présents", ["assets/og-image-v4.jpg", "assets/logo.svg", "assets/icone-180.png"].every(f => existsSync(join(root, f))));
