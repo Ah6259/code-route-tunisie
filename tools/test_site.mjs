@@ -929,12 +929,12 @@ async function nouvellesRubriques() {
     /\.protege::after,figure\.photo::after,\.hero-visuel::after\{[^}]*pointer-events:none[^}]*background-image:url\("data:image\/svg\+xml,[^"]*%C2%A9 Code de la route Tunisie/.test(css));
   // 06/12/2026 (étude « Pass sans achat ») : le filigrane porte l'adresse ACTUELLE du site, jamais l'ancienne ah6259.github.io
   // 06/12/2026 (étude « Pass sans achat », « plus de confiance ») : le formulaire d'achat est JUSTE sous le prix (offre), avant « Comment ça marche ? » ;
-  // la carte « J'ai un code » reste en haut, avant l'offre (FR et AR)
+  // § 87 (14/12/2026) : prix et contenu, puis le formulaire court ; la carte « J'ai un code » vient APRÈS le formulaire (FR et AR)
   for (const f of ["pass/index.html", "ar/pass/index.html"]) {
     const h = lire(f);
-    check(`${f} : formulaire d'achat juste sous l'offre, « J'ai un code » avant l'offre`,
+    check(`${f} : formulaire d'achat juste sous l'offre, « J'ai un code » après le formulaire (§ 87)`,
       /<section class="offre-pro" id="offre">(?:(?!<section)[\s\S])*?<\/section>\s*<section class="carte abo" id="inscription"/.test(h)
-      && h.indexOf('id="code-acces"') < h.indexOf('id="offre"') && h.indexOf('class="etapes"') > h.indexOf('id="pass-form"'));
+      && h.indexOf('id="code-acces"') > h.indexOf('id="pass-form"') && h.indexOf('class="etapes"') > h.indexOf('id="pass-form"'));
     check(`${f} : « Comment ça marche ? » compact (§ 66) : replié au départ, titre + nombre d'étapes, détails dedans`,
       /<section class="carte comment-pass" id="comment-pass">\s*<details class="comment-pli"><summary><h2>[\s\S]{0,120}?(?:Comment ça marche|كيف يعمل)[\s\S]{0,80}?<\/h2><span class="comment-n">[\s\S]{0,80}?(?:étapes|خطوات)[\s\S]{0,40}?<\/summary>[\s\S]*?class="etapes"[\s\S]*?<\/details>\s*<\/section>/.test(h));
   }
@@ -1010,9 +1010,10 @@ async function parcoursCommande() {
 
   // -- envoi : code créé au formulaire, affiché en gros, motif = code, WhatsApp avec le code, Formspree, mémoire du téléphone
   { let n = 0, ne = 0; const cs = []; w.fetch = (u, o) => { if (/api-email\.clicvia\.com/.test(u)) ne++; else { n++; cs.push(o.body.get("code")); } return Promise.reject(new Error("réseau")); };
-    const f = remplir(w); await envoyer(w, f); await envoyer(w, f);
-    check("commande : échec du réseau -> formulaire gardé, même code au 2e essai, rien gardé dans le téléphone, e-mail automatique demandé UNE fois par commande (module commun)",
-      n === 2 && ne === 1 && FORME.test(cs[0] || "") && cs[1] === cs[0] && !f.hidden && !w.localStorage.getItem("pass-commande"));
+    const f = remplir(w); await envoyer(w, f);
+    // § 87 (14/12/2026) : Formspree en panne mais l'e-mail automatique (Ahmed en copie) porte la commande : on CONTINUE
+    check("commande : Formspree en panne -> on continue (§ 87) : « Dernière étape », commande gardée, e-mail automatique demandé UNE fois (module commun)",
+      n === 1 && ne === 1 && FORME.test(cs[0] || "") && f.hidden && !!w.localStorage.getItem("pass-commande"));
     w = await page("pass/index.html"); d = w.document; brancher(w); }   // nouvelle visite : nouvelle commande (son e-mail sera demandé)
   await envoyer(w, remplir(w));
   const env = w.envois[0] || {}, code = env.code || "";
@@ -1043,9 +1044,10 @@ async function parcoursCommande() {
   const lien = d.getElementById("pass-preuve-apres");
   check("Dernière étape : bouton vert « J'ai payé : envoyer la capture du reçu » pré-rempli « J'ai payé 19 DT, je joins la capture du paiement pour Code de la route Tunisie — code <CODE> — 30 jours — <nom>. » (29/11/2026) + « Sans capture… »",
     !!lien && lien.classList.contains("btn-wa") && decodeURIComponent(lien.href) === "https://wa.me/21624321390?text=J'ai payé 19 DT, je joins la capture du paiement pour Code de la route Tunisie — code " + code + " — 30 jours — Test Candidat."
-    && texte(lien).includes("J'ai payé : envoyer la capture du reçu") && texte(lien.nextElementSibling).includes("Sans capture et sans paiement reçu, votre Pass n'est pas ouvert."));
+    && texte(lien).includes("J'ai payé : envoyer la capture du reçu") && texte(lien.parentElement).includes("Sans capture et sans paiement reçu, votre Pass n'est pas ouvert.")
+    && texte(lien.nextElementSibling).includes("votre Pass s'ouvre tout de suite, pendant 24 heures"));   // § 87 : promesse ajoutée par le module
   check("Dernière étape : ce qui se passe ensuite + filet « Vous avez oublié le code dans le motif ? Ce n'est pas grave… »",
-    /Ensuite : dès que votre paiement est vérifié/.test(texte(apres)) && texte(apres).includes("Vous avez oublié le code dans le motif ? Ce n'est pas grave : envoyez quand même la preuve sur WhatsApp, nous retrouvons votre demande.") && !!d.getElementById("nouvelle-commande"));
+    /Ensuite : dès que vous touchez « J'ai payé », votre Pass s'ouvre sur ce téléphone pendant 24 heures/.test(texte(apres)) && texte(apres).includes("Vous avez oublié le code dans le motif ? Ce n'est pas grave : envoyez quand même la preuve sur WhatsApp, nous retrouvons votre demande.") && !!d.getElementById("nouvelle-commande"));
   let memo = {}; try { memo = JSON.parse(w.localStorage.getItem("pass-commande")); } catch (e) {}
   check("mémoire « pass-commande » = {code, formule, date} seulement", Object.keys(memo || {}).join() === "code,formule,date" && memo.code === code.replace("-", "") && memo.formule === "30 jours - 19 DT" && memo.date === jour(0));
   check("aucune donnée personnelle dans la mémoire du téléphone (ni nom, ni téléphone, ni e-mail)", !/Test Candidat|98765432|candidat\.test/.test(tousLs(w)));
@@ -1105,7 +1107,7 @@ async function parcoursCommande() {
     texte(ap).includes("نسيت الرمز في سبب الدفع؟ لا بأس: أرسل الوصل على واتساب وسنجد طلبك."));
   check("arabe : WhatsApp « دفعت 19 دينارًا، وأرفق صورة الوصل لـقانون الطرقات تونس — الرمز <CODE> — 30 يومًا — <الاسم>. »",
     decodeURIComponent(d.getElementById("pass-preuve-apres").href) === "https://wa.me/21624321390?text=دفعت 19 دينارًا، وأرفق صورة الوصل لـقانون الطرقات تونس — الرمز " + ca + " — 30 يومًا — Test Candidat."
-    && texte(d.getElementById("pass-preuve-apres")).includes("دفعت: أرسل صورة الوصل") && texte(d.getElementById("pass-preuve-apres").nextElementSibling).includes("بدون صورة الوصل وبدون وصول الدفع، لا تُفتح باقتك."));
+    && texte(d.getElementById("pass-preuve-apres")).includes("دفعت: أرسل صورة الوصل") && texte(d.getElementById("pass-preuve-apres").parentElement).includes("بدون صورة الوصل وبدون وصول الدفع، لا تُفتح باقتك."));
   w = await page("pass/index.html", { lang: "ar", ls: cmd, avant: x => brancher(x) }); d = w.document; await pause(80);
   check("arabe : retour = bandeau « طلبك في الانتظار: الرمز <CODE> » + « في انتظار دفعتك »", texte(d.getElementById("cmd-attente")).startsWith("طلبك في الانتظار: الرمز " + code) && texte(d.getElementById("cmd-etat")).startsWith("في انتظار دفعتك"));
 
@@ -1265,6 +1267,15 @@ async function passExamen() {
   check(`examen gratuit pas encore fait : bouton Pass seulement sur les pages Pass ${mauvais}`, mauvais.length === 0);
   check(`examen gratuit du jour fait : bouton Pass dans l'en-tête de TOUTES les pages ${mauvaisApres}`, mauvaisApres.length === 0);
   check(`Pass actif : bouton « Pass » coché sur toutes les pages ${mauvaisPass}`, mauvaisPass.length === 0);
+  // § 87.2 (14/12/2026) : Pass ouvert « en confiance » 24 h dès « J'ai payé » (mémoire « pass-provisoire » du module commun) ;
+  // fermé tout seul à la fin, jamais plus de 24 h, jamais pour un autre site
+  { const prov = (debut, fin, site = "code-route") => ({ "pass-provisoire": { site, code: "ABCD-EF23", debut, fin } }), t = Date.now();
+    const ouvert = async ls => { const x = await page("examen/index.html", { ls }); return x.passActif() && !!x.document.querySelector("#entete a.entete-pass.actif"); };
+    const ferme = async ls => !(await page("examen/index.html", { ls })).passActif();
+    check("§ 87 : « pass-provisoire » valide (moins de 24 h) -> Pass ouvert sur toutes les pages (bouton coché)", await ouvert(prov(t - 6e4, t + 864e5 - 6e4)));
+    check("§ 87 : « pass-provisoire » terminé -> Pass fermé", await ferme(prov(t - 9e7, t - 1e3)));
+    check("§ 87 : « pass-provisoire » de plus de 24 h (trafiqué) -> Pass fermé", await ferme(prov(t, t + 3 * 864e5)));
+    check("§ 87 : « pass-provisoire » d'un autre site -> Pass fermé", await ferme(prov(t, t + 36e5, "outils"))); }
   w = await page("index.html"); d = w.document;
   check("accueil : pas de gros bouton Pass dans le bandeau", !d.getElementById("cta-pass") && !d.getElementById("cta-pass-zone"));
   { const hier = await page("index.html"); hier.localStorage.setItem("crt-examen-gratuit-v1", "2000-01-01");
@@ -1350,9 +1361,9 @@ async function passExamen() {
     for (const [nom, ls] of Object.entries(ETATS)) {
       const wx = await page("pass/index.html", { ls }), dx = wx.document, bloc = dx.getElementById("code-acces"), offre = dx.getElementById("offre");
       const champ = bloc && bloc.querySelector("input[name=code]"), bouton = bloc && bloc.querySelector("button[type=submit]");
-      if (!visible(wx, champ) || !visible(wx, bouton) || !(bloc.compareDocumentPosition(offre) & 4)) mal.push(nom);
+      if (!visible(wx, champ) || !visible(wx, bouton) || !(offre.compareDocumentPosition(bloc) & 4)) mal.push(nom);
     }
-    check(`Pass : case du code visible EN HAUT de pass/ (avant l'offre) dans tous les états ${mal}`, mal.length === 0);
+    check(`Pass : case du code visible sur pass/ (après l'offre et le formulaire, § 87) dans tous les états ${mal}`, mal.length === 0);
     const wx = await page("pass/index.html", { ls: ETATS["un autre code non payé gardé"] }), dx = wx.document;
     Object.defineProperty(wx, "crypto", { value: webcrypto, configurable: true });
     wx.fetch = () => Promise.resolve({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(LISTE)) });

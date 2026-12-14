@@ -39,7 +39,7 @@
     apresAuRetour: true,
     focusNouvelle: false,
     // bouton WhatsApp de l'offre (avant toute commande) : message COMMUN écrit par le module (PassCommun.lienWaSansCommande, 30 novembre 2026)
-    // retour sur la page : ligne « Votre commande en attente », titre caché, la « Dernière étape » remonte au-dessus de « J'ai un code »
+    // retour sur la page : ligne « Votre commande en attente », titre caché, la « Dernière étape » remonte en haut, au-dessus de l'offre (§ 87)
     auRetour: function (x) {
       var f = PC.reglage.formules[x.cmd.formule], fo = f && T(x.cmd.formule, f.ar) || x.cmd.formule;
       x.attente.textContent = T("Votre commande en attente : code " + x.code + " — " + fo, "طلبك في الانتظار: الرمز " + x.code + " — " + fo);
@@ -50,7 +50,7 @@
         zone = document.createElement("section");
         zone.className = "carte commande-attente";
         zone.id = "commande-attente";
-        var repere = document.getElementById("code-acces");
+        var repere = document.getElementById("offre") || document.getElementById("code-acces");   // § 87 : commande en attente en haut, avant l'offre
         if (repere) repere.parentNode.insertBefore(zone, repere);
       }
       if (zone.parentNode) zone.appendChild(x.apres);
@@ -74,6 +74,8 @@
     dejaActif: function (cmd) { var p = lirePass(); return !!(p && p.code === cmd.code && p.fin >= aujourdhui()); },
     // même vérification que la case « J'ai un code » (le Pass s'ouvre s'il est payé)
     essayerCode: function (code) { return activerCode(code); },
+    // § 87.2 : « J'ai payé » touché = Pass ouvert 24 h (pass.js lit « pass-provisoire ») : en-tête, encadrés et page du Pass redessinés
+    ouvrirProvisoire: function () { annoncerPass(); },
     passOuvert: function (r) {
       remettre();
       if (r.etat !== "ok") return;                  // code expiré : commande effacée, rien d'autre

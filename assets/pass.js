@@ -53,8 +53,20 @@ function debutEssai() { try { const e = JSON.parse(localStorage.getItem(PASS.cle
 function finEssai() { const d = debutEssai(); return d ? plusJours(d, PASS.essai - 1) : ""; }       // dernier jour inclus
 function essaiActif() { const f = finEssai(); return !!f && f >= aujourdhui() && debutEssai() <= aujourdhui(); }
 function codeActif() { const p = lirePass(); return !!p && p.fin >= aujourdhui(); }
-function passActif() { return codeActif() || essaiActif(); }
-function finPass() { const p = lirePass(); return codeActif() ? p.fin : (essaiActif() ? finEssai() : (p ? p.fin : "")); }
+// § 87.2 (14 décembre 2026, oui d'Ahmed) : Pass ouvert « en confiance » pendant 24 h dès « J'ai payé » (mémoire « pass-provisoire » écrite par le
+// module commun pass-commun.js : { site, code, debut, fin } en millisecondes). Fermé tout seul à la fin, jamais plus de 24 h ; le code gardé
+// (crt-pass-v1) n'est jamais touché : quand Ahmed confirme le paiement, le vrai code prend le relais.
+function passProvisoire() {
+  try {
+    const p = JSON.parse(localStorage.getItem("pass-provisoire") || "null"), r = p && p.site === "code-route" ? p.fin - Date.now() : 0;
+    return r > 0 && r <= 864e5 + 6e4 ? p : null;
+  } catch (e) { return null; }
+}
+function passActif() { return codeActif() || essaiActif() || !!passProvisoire(); }
+function finPass() {
+  const p = lirePass(), v = passProvisoire();
+  return codeActif() ? p.fin : (essaiActif() ? finEssai() : (v ? aujourdhui(new Date(v.fin)) : (p ? p.fin : "")));
+}
 
 /* ---- 1 examen blanc gratuit par jour, compté sur l'appareil ---- */
 function examenGratuitDispo() { try { return localStorage.getItem(PASS.cleGratuit) !== aujourdhui(); } catch (e) { return true; } }
