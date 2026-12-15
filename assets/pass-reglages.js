@@ -76,6 +76,8 @@
     essayerCode: function (code) { return activerCode(code); },
     // § 87.2 : « J'ai payé » touché = Pass ouvert 24 h (pass.js lit « pass-provisoire ») : en-tête, encadrés et page du Pass redessinés
     ouvrirProvisoire: function () { annoncerPass(); },
+    // COMPTEUR.TOUS (15 décembre 2026) : le Pass de 24 h occupe aussi une place d'appareil (empreinte du code : pass.js ; panne = reste ouvert)
+    compteur: { id: function (code) { return empreinteDuCode(code); }, formule: PASS_COMPTEUR.formule },
     passOuvert: function (r) {
       remettre();
       if (r.etat !== "ok") return;                  // code expiré : commande effacée, rien d'autre

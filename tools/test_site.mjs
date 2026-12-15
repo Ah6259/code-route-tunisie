@@ -336,6 +336,7 @@ check("à propos : date vérifiée = REGLES_SITE", texte(d.getElementById("verif
     ["examen blanc et séries", /serieExamen/.test(js), /Examen blanc : 30 questions[\s\S]*Série 10/],
     ["derniers scores sur l'accueil", /afficherHistorique/.test(js), /Vos derniers scores/],
     ["Mes erreurs", /erreurs=1/.test(js), /Mes erreurs : rejouer les questions ratées/],
+    ["compteur d'appareils du Pass (COMPTEUR.TOUS)", /PassCommun\.compteur/.test(lire("assets/pass.js")), /Un Pass, 2 appareils : un code du Pass Examen s'ouvre sur 2 appareils au plus/],
     ["amendes", existsSync(join(root, "amendes/index.html")), /Amendes : barème 2025/],
     ["passer le permis", existsSync(join(root, "permis/index.html")), /Passer le permis : catégories/],
     ["liens Auto-écoles et Ma voiture", /auto-ecoles\.clicvia\.com/.test(js) && /voiture\.clicvia\.com/.test(js), /Auto-écoles et Ma voiture/],
@@ -1373,6 +1374,44 @@ async function passExamen() {
     const garde = JSON.parse(wx.localStorage.getItem("crt-pass-v1") || "{}");
     check("Pass : le code tapé REMPLACE l'ancien code gardé (nouveau code, nouvelle date de fin, Pass actif)",
       garde.code === "NEWC2345" && garde.fin === FUTUR && wx.eval("passActif()") && dx.getElementById("code-status").className === "ok");
+    // COMPTEUR.TOUS (15/12/2026) : 2 appareils au plus par code (compteur pass-compteur.clicvia.com, module commun) ; panne = ouvert
+    const essaiCompteur = async (reponse, code = "newc-2345") => {
+      const wc = await page("pass/index.html"), dc = wc.document; wc.envoisCompteur = [];
+      Object.defineProperty(wc, "crypto", { value: webcrypto, configurable: true });
+      wc.fetch = (u, o) => {
+        if (/pass-compteur\.clicvia\.com/.test(u)) { wc.envoisCompteur.push(JSON.parse(o.body)); return reponse ? Promise.resolve({ ok: true, json: async () => reponse }) : Promise.reject(new Error("panne")); }
+        return Promise.resolve({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(LISTE)) });
+      };
+      const f = dc.getElementById("code-form"); f.querySelector("input[name=code]").value = code;
+      f.dispatchEvent(new wc.Event("submit", { bubbles: true, cancelable: true })); await pause(300);
+      return { wc, dc, st: dc.getElementById("code-status"), garde: JSON.parse(wc.localStorage.getItem("crt-pass-v1") || "null") };
+    };
+    { const { wc, st, garde } = await essaiCompteur({ etat: "ok", limite: 2 }), b = wc.envoisCompteur[0] || {};
+      check("compteur : seulement site + début de l'empreinte du code + appareil au hasard + formule (jamais le code) : " + JSON.stringify(b),
+        wc.envoisCompteur.length === 1 && b.site === "code-route" && b.id === h("NEWC2345").slice(0, 32) && /^[0-9a-f]{32}$/.test(b.appareil) && b.formule === "Pass Examen"
+        && !/NEWC|2345/.test(JSON.stringify(b)) && wc.localStorage.getItem("pass-appareil") === b.appareil);
+      check("compteur « ok » : Pass ouvert", garde && garde.code === "NEWC2345" && st.className === "ok"); }
+    { const { st, garde } = await essaiCompteur({ etat: "refuse", limite: 2 });
+      check("compteur : 3e appareil refusé = Pass NON ouvert, message « déjà utilisé sur 2 appareils »", !garde && st.className === "err" && /déjà utilisé sur 2 appareils/.test(st.textContent)); }
+    { const { st, garde } = await essaiCompteur({ etat: "bloque", limite: 2, jusqua: Date.now() + 6e8 });
+      check("compteur : code bloqué = Pass NON ouvert, message « bloqué pour 7 jours »", !garde && /bloqué pour 7 jours/.test(st.textContent)); }
+    { const { garde } = await essaiCompteur(null);
+      check("compteur en panne : le Pass s'ouvre quand même", garde && garde.code === "NEWC2345"); }
+    { const wc = await page("pass/index.html"); Object.defineProperty(wc, "crypto", { value: webcrypto, configurable: true });
+      wc.fetch = () => Promise.resolve({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(LISTE)) });
+      const R = wc.PassCommun.reglage.compteur, id = R && await R.id("NEWC-2345");
+      check("Pass de 24 h (§ 87.2) compté aussi : réglage « compteur » (empreinte du code, formule Pass Examen)", R && R.formule === "Pass Examen" && id === h("NEWC2345")); }
+    { // revérification sur une page sans le module : refusé / bloqué = code effacé de cet appareil
+      const wr = await page("index.html", { ls: { "crt-pass-v1": { code: "NEWC2345", fin: FUTUR, verifie: "2000-01-01" } } });
+      Object.defineProperty(wr, "crypto", { value: webcrypto, configurable: true });
+      wr.fetch = () => Promise.resolve({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(LISTE)) });
+      wr.PassCommun = { compteur: () => Promise.resolve({ etat: "bloque", limite: 2 }) };
+      await wr.eval("reverifierPass()"); await pause(100);
+      check("revérification : code bloqué par le compteur = effacé de cet appareil", wr.localStorage.getItem("crt-pass-v1") === null && !wr.eval("passActif()")); }
+    { const sans = [];
+      for (const p of readdirSync(root, { recursive: true }).map(x => String(x).replace(/\\/g, "/")).filter(x => x.endsWith("index.html") && !/^(node_modules|tools)\//.test(x))) {
+        const t = lire(p); if (/assets\/pass\.js/.test(t) && !/connect-src[^;"]*https:\/\/pass-compteur\.clicvia\.com/.test(t)) sans.push(p); }
+      check("CSP : chaque page qui charge pass.js autorise https://pass-compteur.clicvia.com (connect-src) " + sans.slice(0, 5), sans.length === 0); }
     check("Pass : plus d'essai gratuit annoncé ni proposé (décision d'Ahmed du 20/10/2026)",
       !/essai gratuit|تجربة مجانية/i.test(lire("pass/index.html") + lire("pass/conditions/index.html")) && !dx.getElementById("essai-go"));
     const sansCode = [];
