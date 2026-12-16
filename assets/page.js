@@ -92,8 +92,8 @@ const MENU_SITE = [
           <a href="${site}a-propos/">${T("Comment fonctionne le site ?", "كيف يعمل الموقع؟")}</a>
           <a href="${site}pass/">${T("Pass Examen", "باقة الامتحان")}</a>
           <a href="${site}#avis">${T("Votre avis", "رأيك")}</a>
-        <a href="https://immobilier.clicvia.com/">${T("Immobilier en Tunisie", "العقارات في تونس")}</a>
-        <a href="https://clicvia.com/" rel="noopener" target="_blank">${T("Tous nos services", "كل خدماتنا")}</a>
+        <a href="${T("https://immobilier.clicvia.com/", "https://immobilier.clicvia.com/ar/")}">${T("Immobilier en Tunisie", "العقارات في تونس")}</a>
+        <a href="${T("https://clicvia.com/", "https://clicvia.com/ar/")}" rel="noopener" target="_blank">${T("Tous nos services", "كل خدماتنا")}</a>
         <a href="${T("https://clicvia.com/confidentialite/", "https://clicvia.com/ar/confidentialite/")}" rel="noopener" target="_blank">${T("Confidentialité", "الخصوصية")}</a>
         <a href="${T("https://clicvia.com/conditions/", "https://clicvia.com/ar/conditions/")}" rel="noopener" target="_blank">${T("Conditions d'utilisation", "شروط الاستعمال")}</a>
         </nav>
