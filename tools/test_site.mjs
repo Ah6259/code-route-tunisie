@@ -308,9 +308,10 @@ w = await page("examen/index.html"); d = w.document;
   check("examen en cours : « 1/30 » sur la ligne du chronomètre, sans le mot « Question »", /1\s*\/\s*30/.test(texte(de.getElementById("q-num"))) &&
     !!de.querySelector("#quiz .chrono-ligne #q-num") && !/Question/.test(lig) && !de.querySelector("#quiz .progres"));
   check("examen en cours : plus de phrase « Une ou plusieurs bonnes réponses » sous la photo", !de.querySelector("#quiz .consigne") && !/Une ou plusieurs bonnes réponses/.test(texte(z)));
-  check("accueil : titre « réussissez votre examen du premier coup », plus de paragraphe sous le titre (FR + AR)",
-    /réussissez votre examen du premier coup/.test(lire("index.html")) && !/<p class="intro">/.test(lire("index.html").split("<h1")[1].split("</section>")[0]) &&
-    /انجح في امتحان الكود من أول مرة/.test(lire("ar/index.html"))); }
+  // 16/12/2026 TITRES.COURTS (§ 93) : titre court en 2 lignes voulues (« … {{ANNEE}}, » / « réussissez l'examen »)
+  check("accueil : titre court en 2 lignes « réussissez l’examen », plus de paragraphe sous le titre (FR + AR)",
+    /<h1>[^]*?Code de la route Tunisie [^<]*,<br>réussissez l’examen[^]*?<\/h1>/.test(lire("index.html")) && !/<p class="intro">/.test(lire("index.html").split("<h1")[1].split("</section>")[0]) &&
+    /<h1>[^]*?قانون الطرقات تونس،<br>انجح في امتحان الكود[^]*?<\/h1>/.test(lire("ar/index.html"))); }
 { const wa = await page("examen/index.html", { lang: "ar" }); wa.eval("demarrerExamen(0)");
   const b = [...wa.document.querySelectorAll("#quiz .choix-liste.boitier .choix-q")];
   check("examen en arabe : mêmes couleurs, lettres أ ب ج", b[0].classList.contains("bouton-rouge") && b[1].classList.contains("bouton-orange") && texte(b[0].querySelector(".lettre")) === "أ" && texte(b[1].querySelector(".lettre")) === "ب");
