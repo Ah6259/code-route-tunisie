@@ -550,7 +550,7 @@ check("regles.js : date au format jj/mm/aaaa, pas après l'année du site", /^\d
   const essais = { "2026-10-31": "2026", "2026-11-01": "2026-2027", "2026-12-31": "2026-2027", "2027-01-01": "2027", "2027-06-15": "2027" };
   let py = null;
   try { const { execFileSync } = await import("child_process");
-    py = Object.keys(essais).every(dt => execFileSync(process.env.PYTHON || "python3", ["-c", "import sys; sys.path.insert(0, 'tools'); import annee, datetime; print(annee.annee_seo(datetime.date.fromisoformat(sys.argv[1])))", dt], { cwd: root, encoding: "utf8" }).trim() === essais[dt]);
+    py = Object.keys(essais).every(dt => execFileSync(process.env.PYTHON || (process.platform === "win32" ? "python" : "python3"), ["-c", "import sys; sys.path.insert(0, 'tools'); import annee, datetime; print(annee.annee_seo(datetime.date.fromisoformat(sys.argv[1])))", dt], { cwd: root, encoding: "utf8" }).trim() === essais[dt]);
   } catch (e) { py = null; }
   check("année des titres : même règle dans tools/annee.py et dans ce test (31/10 -> N, 1er novembre -> N-N+1, 1er janvier -> N+1)" + (py === null ? " (Python absent : règle JS seule)" : ""),
     Object.entries(essais).every(([dt, a]) => regle(dt) === a) && py !== false);
