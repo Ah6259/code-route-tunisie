@@ -392,7 +392,7 @@ Fichier lu automatiquement par Claude Code au début de chaque session dans ce d
   style en fin d'assets/style.css (avant PAIEMENT-COMMUN) ; test « compact (§ 66) » (vérifié par sabotage).
 
 ## 06/12/2026 — accueil et page Examen allégés (captures d'Ahmed ; EN LIGNE le 06/12/2026)
-- Accueil (`tools/sources/index.html`) : H1 « Code de la route Tunisie {{ANNEE}} : réussissez votre examen du premier coup » / « قانون الطرقات تونس: انجح في امتحان الكود من أول مرة » (raccourci le 16/12/2026, TITRES.COURTS § 93 : « Code de la route Tunisie {{ANNEE}}, » / « réussissez l’examen » ; « قانون الطرقات تونس، » / « انجح في امتحان الكود ») ; paragraphe d'intro retiré.
+- Accueil (`tools/sources/index.html`) : H1 « Code de la route Tunisie {{ANNEE}} : réussissez votre examen du premier coup » / « قانون الطرقات تونس: انجح في امتحان الكود من أول مرة » (raccourci le 16/12/2026, TITRES.COURTS § 93 : « Code de la route Tunisie, » / « examen {{ANNEE}} » (2 lignes à 360-390 px) ; « قانون الطرقات تونس، » / « انجح في امتحان الكود ») ; paragraphe d'intro retiré.
 - examen/ (`assets/quiz.js`) : « Comment se passe l'examen blanc ? » SOUS les séries et « Comment se passe l'examen officiel ? » en `details.carte.compact` repliés ;
   pendant l'examen (`body.examen-en-cours`) le bandeau du haut et l'écran d'accueil sont cachés ; phrase sous la photo de la question retirée (gardée en entraînement) ;
   « 1/30 » (`.q-num`) sur la ligne du chrono (`.droite-chrono`). Tests dans test_site.mjs (425). Version 20261206a.

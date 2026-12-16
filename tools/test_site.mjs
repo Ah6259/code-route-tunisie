@@ -309,8 +309,8 @@ w = await page("examen/index.html"); d = w.document;
     !!de.querySelector("#quiz .chrono-ligne #q-num") && !/Question/.test(lig) && !de.querySelector("#quiz .progres"));
   check("examen en cours : plus de phrase « Une ou plusieurs bonnes réponses » sous la photo", !de.querySelector("#quiz .consigne") && !/Une ou plusieurs bonnes réponses/.test(texte(z)));
   // 16/12/2026 TITRES.COURTS (§ 93) : titre court en 2 lignes voulues (« … {{ANNEE}}, » / « réussissez l'examen »)
-  check("accueil : titre court en 2 lignes « réussissez l’examen », plus de paragraphe sous le titre (FR + AR)",
-    /<h1>[^]*?Code de la route Tunisie [^<]*,<br>réussissez l’examen[^]*?<\/h1>/.test(lire("index.html")) && !/<p class="intro">/.test(lire("index.html").split("<h1")[1].split("</section>")[0]) &&
+  check("accueil : titre court en 2 lignes « Code de la route Tunisie, » / « examen <année> », plus de paragraphe sous le titre (FR + AR)",
+    /<h1>[^]*?Code de la route Tunisie,<br>examen 20\d\d-20\d\d[^]*?<\/h1>/.test(lire("index.html")) && !/<p class="intro">/.test(lire("index.html").split("<h1")[1].split("</section>")[0]) &&
     /<h1>[^]*?قانون الطرقات تونس،<br>انجح في امتحان الكود[^]*?<\/h1>/.test(lire("ar/index.html"))); }
 { const wa = await page("examen/index.html", { lang: "ar" }); wa.eval("demarrerExamen(0)");
   const b = [...wa.document.querySelectorAll("#quiz .choix-liste.boitier .choix-q")];
