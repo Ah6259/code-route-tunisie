@@ -1267,7 +1267,7 @@ async function passExamen() {
   const envoi = appels[0] ? Object.fromEntries(appels[0].o.body.entries()) : {};
   check("pass/ : envoi Formspree (nom, téléphone 8 chiffres, e-mail, formule, ligne « pour_activer » avec le code)", appels.length === 1 && appels[0].u === "https://formspree.io/f/mwlpakqj" &&
     envoi.nom === "Test Candidat" && envoi.telephone === "98765432" && envoi.formule === "30 jours - 19 DT" && envoi.email === "candidat.test@gmail.com" && String(envoi.pour_activer).includes("action: paye") && String(envoi.pour_activer).includes("jours: 30")
-    && String(envoi.pour_activer).endsWith(" ; code: " + envoi.code));
+    && String(envoi.pour_activer).endsWith(" ; code: " + envoi.code) && String(envoi.pour_activer).startsWith("action: paye ; site: code-route ; "));
   check("pass/ : après l'envoi, « Dernière étape » à la place du formulaire", form.hidden && !d.getElementById("apres-pass").hidden && texte(d.getElementById("cmd-titre")).includes("Dernière étape"));
   // 20/10/2026 (décision d'Ahmed : « Enlève tous les essais gratuits ») : plus de bouton d'essai ; un essai déjà commencé va jusqu'à sa fin
   w = await page("pass/index.html"); d = w.document;

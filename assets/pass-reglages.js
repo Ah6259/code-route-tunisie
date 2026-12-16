@@ -68,7 +68,7 @@
     },
     // ligne prête à recopier dans le bouton GitHub « pass » (dépôt privé code-route-pass) : le robot active CE code tel quel
     pourActiver: function (c) {
-      return "action: paye ; nom: " + c.nom + " ; telephone: " + c.tel + " ; email: " + c.email + " ; jours: " + ((c.formule.match(/\d+/) || [""])[0]) + " ; code: " + c.code;
+      return "action: paye ; site: code-route ; nom: " + c.nom + " ; telephone: " + c.tel + " ; email: " + c.email + " ; jours: " + ((c.formule.match(/\d+/) || [""])[0]) + " ; code: " + c.code;
     },
     // déjà activé sur ce téléphone : rien à montrer
     dejaActif: function (cmd) { var p = lirePass(); return !!(p && p.code === cmd.code && p.fin >= aujourdhui()); },
