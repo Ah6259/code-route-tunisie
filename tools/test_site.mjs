@@ -913,7 +913,8 @@ async function nouvellesRubriques() {
     for (const lang of ["fr", "ar"]) {
       const wx = await page(p, { lang }), dx = wx.document;
       const menu = [...dx.querySelectorAll("nav.menu a")].map(a => a.getAttribute("href").replace(/^(\.\.\/)+/, ""));
-      if (menu.join() !== "lecons/,panneaux/,entrainement/,examen/,https://auto-ecoles.clicvia.com/,https://voiture.clicvia.com/,amendes/,a-propos/") menuMal.push(p);
+      const arM = lang === "ar" ? "ar/" : "";   // 2026-12-17 : page arabe -> annuaire et Ma voiture en arabe (§ 73.7)
+      if (menu.join() !== `lecons/,panneaux/,entrainement/,examen/,https://auto-ecoles.clicvia.com/${arM},https://voiture.clicvia.com/${arM},amendes/,a-propos/`) menuMal.push(p);
       dx.querySelectorAll("a[href]").forEach(a => { const f = versFichier(wx.location.href, a.getAttribute("href")); if (f !== null && !existsSync(join(root, f))) casses.push(`${p} -> ${a.getAttribute("href")}`); });
     }
     const wf = await page(p, { fichier: true }), df = wf.document;

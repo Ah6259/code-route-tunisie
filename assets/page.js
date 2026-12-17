@@ -85,7 +85,7 @@ const MENU_SITE = [
         </div>
       </div>
       <nav class="menu" aria-label="${T("Menu", "القائمة")}"><div class="wrap">${MENU_SITE.map(([h, fr, ar, ico]) => /^https:/.test(h)
-        ? `<a class="menu-annuaire" href="${h}" data-lien="annuaire-auto-ecoles">${ico ? `<img src="${racine}${ico}" alt="" width="20" height="20">` : ""}${T(fr, ar)}</a>`
+        ? `<a class="menu-annuaire" href="${T(h, h + "ar/")}" data-lien="${h.split("//")[1].split(".")[0]}@menu">${ico ? `<img src="${racine}${ico}" alt="" width="20" height="20">` : ""}${T(fr, ar)}</a>`
         : `<a href="${site}${h}"${h === actuelle ? ' aria-current="page"' : ""}>${T(fr, ar)}</a>`).join("")}</div></nav>`;
     const p = document.getElementById("pied");
     if (p) p.innerHTML = `
@@ -348,3 +348,12 @@ window.VIDEO_SITE = {"base": BASE_SITE, "defaut": "fr", "nom": {"fr": "Code de l
   try { new MutationObserver(function () { setTimeout(traduire, 0); }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] }); } catch (x) {}
 })();
 /* <<< vidéo de présentation */
+
+/* 2026-12-17 (bilan du cercle du 2026-12-14, solution 3) : clics vers nos autres sites (data-lien : bouton « Auto-écoles » du menu, lien de
+   l'accueil) comptés en NAVIGATION (§ 90) : « /code-route-tunisie/lien-site/<nom> », jamais une vente ni une visite. */
+document.addEventListener("click", function (e) {
+  var a = e.target && e.target.closest && e.target.closest("[data-lien]");
+  if (!a) return;
+  try { if (window.goatcounter && typeof window.goatcounter.count === "function")
+    window.goatcounter.count({ path: "/code-route-tunisie/lien-site/" + a.dataset.lien, title: "Lien vers " + a.dataset.lien, event: true }); } catch (x) {}
+});
