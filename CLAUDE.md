@@ -412,3 +412,8 @@ Fichier lu automatiquement par Claude Code au début de chaque session dans ce d
 
 ## 15/12/2026 — COMPTEUR.TOUS : 2 appareils au plus par code (§ 77, oui d'Ahmed)
 - Compteur GRATUIT https://pass-compteur.clicvia.com (projets-ahmed : `outils communs/pass-compteur/`) appelé par le module commun (`PassCommun.compteur`, version 2026-12-15a) depuis le bloc « COMPTEUR.TOUS » de `assets/pass.js` : à l'activation d'un code (refusé = rien gardé, message « déjà utilisé sur 2 appareils » / « bloqué pour 7 jours ») et à chaque revérification (refusé / bloqué = code effacé de l'appareil) ; Pass de 24 h compté par le réglage `compteur` de `pass-reglages.js`. Envoyé : début de l'empreinte du code + numéro d'appareil au hasard + formule. Panne = Pass ouvert. Module chargé à la demande sur les pages sans lui. CSP `connect-src` + `https://pass-compteur.clicvia.com` sur toutes les pages qui chargent pass.js (test). Ligne dans « Comment fonctionne le site ? ».
+- **Design system commun clicvia-ds (§ 91, lot 3, 17/12/2026)** : `assets/clicvia-ds/` = copie du module de projets-ahmed (JAMAIS modifiée ici :
+  `python "outils communs/design-system/synchroniser.py" --site code-route`). Pages : `<html class="ds">` (ajouté par construire.py ; relecture/ à
+  la main), module chargé juste avant style.css (même `?v=`), police hébergée (Noto Kufi Arabic préchargée sur les pages arabes), plus de Google
+  Fonts (CSP `font-src 'self'`). Couleur du site = `--p` (bleu, clair en sombre) ; arrondis / ombres / polices = jetons `--ds-*` ; sélecteur
+  de langue commun `.ds-langues` « Fr | ع » (page.js) ; pied `.ds-pied` signé Clicvia. Test « clicvia-ds (§ 91) » dans test_site.mjs.

@@ -266,7 +266,7 @@ def versions(source, chemin, miroir):
     vers_fr = "../" + racine + chemin
 
     fr = attributs_langue(retirer_langue(source, "ar"), "fr")
-    fr = fr.replace(m.group(0), f'<html translate="no" lang="fr" dir="ltr" data-racine="{racine}" data-langue-fixe="fr" data-autre-langue="{vers_ar}">', 1)
+    fr = fr.replace(m.group(0), f'<html translate="no" lang="fr" dir="ltr" data-racine="{racine}" data-langue-fixe="fr" data-autre-langue="{vers_ar}" class="ds">', 1)
     fr = fr.replace('<link rel="canonical"', tete_langues(chemin, "fr") + '\n<link rel="canonical"', 1)
     fr = lien_autre_langue(fr, chemin, "fr", vers_ar)
     fr = liens_meme_langue(fr, "fr", "code.clicvia.com")
@@ -275,7 +275,9 @@ def versions(source, chemin, miroir):
     ar = _reecrire_liens(ar, chemin, miroir)
     ar = liens_meme_langue(ar, "ar", "code.clicvia.com")
     ar = lien_autre_langue(ar, chemin, "ar", vers_fr)
-    ar = ar.replace(m.group(0), f'<html translate="no" lang="ar" dir="rtl" data-racine="../{racine}" data-site="{racine}" data-langue-fixe="ar" data-autre-langue="{vers_fr}">', 1)
+    ar = ar.replace(m.group(0), f'<html translate="no" lang="ar" dir="rtl" data-racine="../{racine}" data-site="{racine}" data-langue-fixe="ar" data-autre-langue="{vers_fr}" class="ds">', 1)
+    # clicvia-ds (§ 91, 17/12/2026) : la page arabe précharge la police arabe commune (Noto Kufi Arabic), pas Figtree
+    ar = ar.replace("assets/clicvia-ds/fonts/figtree-latin.woff2", "assets/clicvia-ds/fonts/noto-kufi-arabic.woff2", 1)
     url_ar = URL_SITE + "ar/" + chemin
     ar = re.sub(r'<link rel="canonical" href="[^"]*">', lambda x: tete_langues(chemin, "ar") + f'\n<link rel="canonical" href="{url_ar}">', ar, count=1)
     ar = re.sub(r'<meta property="og:url" content="[^"]*">', f'<meta property="og:url" content="{url_ar}">', ar, count=1)
