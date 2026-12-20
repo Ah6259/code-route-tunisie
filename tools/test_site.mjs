@@ -1253,18 +1253,28 @@ async function passExamen() {
   const t = texte(d.getElementById("offre"));
   check("pass/ : aucune erreur JavaScript", w.fautes.length === 0);
   check("pass/ : prix 9 DT / 7 jours, 19 DT / 30 jours, 29 DT / 90 jours visibles tout de suite", ["9 DT", "19 DT", "29 DT", "7 jours", "30 jours", "90 jours"].every(m => texte(d.getElementById("tarifs")).includes(m)));
-  check("pass/ : examens illimités, statistiques, erreurs, pas de renouvellement automatique",
-    ["Examens blancs illimités", "Statistiques par thème", "Révision de vos erreurs", "Pas de renouvellement automatique"].every(m => t.includes(m)));
+  check("pass/ : examens illimités, statistiques, erreurs (avantages compacts : 4 lignes max, icône au début, FR + AR)",
+    ["Examens blancs illimités", "Statistiques par thème", "Révision de vos erreurs"].every(m => t.includes(m))
+    && /class="avantages compacts"/.test(lire("ar/pass/index.html")) && [...d.querySelectorAll("#offre ul.avantages.compacts")].length >= 1 && [...d.querySelectorAll("#offre ul.avantages.compacts")].every(u => u.children.length <= 4 && [...u.children].every(li => /^\p{Extended_Pictographic}/u.test(texte(li)))));
+  // 20/12/2026 (Ahmed) : page d'inscription simplifiée — plus de bloc « Paiement » avant le formulaire (les étapes viennent dans la « Dernière étape »
+  // et le bandeau « Comment ça se passe ? » du module), plus de « Pas de renouvellement automatique » (gardé dans les conditions), plus de phrase sous le bouton
+  for (const f of ["pass/index.html", "ar/pass/index.html"]) {
+    const h = lire(f);
+    check(`${f} : inscription simplifiée (ni bloc Paiement avant le formulaire, ni « renouvellement automatique », ni donneesForm), case « J'ai déjà un code » gardée en haut`,
+      !/id="paiement"/.test(h) && !/data-paie="avant"/.test(h) && !/[Rr]enouvellement automatique|لا تجديد آلي/.test(h) && !/data-pc="donneesForm"/.test(h)
+      && /class="petit lien-code"><a href="#code-saisie">/.test(h) && h.indexOf('class="petit lien-code"') < h.indexOf('id="inscription"') && /data-paie="code"/.test(h) && /id="apres-pass"/.test(h));
+  }
   check("pass/ : aucun prix « TTC » ni nom de société", !/TTC|SUARL|S\.U\.A\.R\.L/i.test(lire("pass/index.html") + lire("pass/conditions/index.html")));
-  const pay = d.getElementById("paiement");
-  check("pass/ : bouton « Paiement » (<details>) avec l'étape de paiement commune (30/11/2026, § 74 : D17, izi, Flouci, Wafacash, Google Play / App Store) au 24 321 390, motif = numéro de commande", !!pay && pay.tagName === "DETAILS" && texte(pay.querySelector("summary")).startsWith("Paiement") &&
-    ["Faites un transfert", "Wafacash", "24 321 390", "votre numéro de commande"].every(m => texte(pay).includes(m)) && ["tn.mobipost", "tn.izi.consumer", "com.kaoun.flouci", "com.b3g.wafacash.jibi"].every(u => pay.querySelector(`a[href*="${u}"]`))
+  // 20/12/2026 (Ahmed) : l'étape de paiement commune est vérifiée dans la « Dernière étape » (#apres-pass), plus avant le formulaire
+  const pay = d.getElementById("apres-pass");
+  check("pass/ : « Dernière étape » avec l'étape de paiement commune (30/11/2026, § 74 : D17, izi, Flouci, Wafacash, Google Play / App Store) au 24 321 390, motif = numéro de commande", !!pay &&
+    ["Faites un transfert", "Wafacash", "24 321 390", "n° de commande"].every(m => texte(pay).includes(m)) && ["tn.mobipost", "tn.izi.consumer", "com.kaoun.flouci", "com.b3g.wafacash.jibi"].every(u => pay.querySelector(`a[href*="${u}"]`))
     && ["id1475640303", "id1603653941", "id1486786024", "id1200782472"].every(u => pay.querySelector(`a[data-ios*="${u}"]`)));
   check("paiement : 4 logos dans des boutons « Ouvrir › », « ? » sur D17 et izi (écrans d'exemple du module), plus d'ancien modèle", ["d17.webp", "izi.webp", "flouci.webp", "wafacash.webp", "transfert2-d17.svg", "transfert2-izi.svg"].every(f => existsSync(join(root, "assets/paiement", f))) && /class="btn-appli"[^>]*><img src="\.\.\/assets\/paiement\/d17\.webp"/.test(lire("pass/index.html")) && /data-aide="izi"/.test(lire("pass/index.html")) && !/aide-transfert|Transfert d’argent|appli-btn/.test(lire("pass/index.html")));
-  check("paiement simple et rassurant (règle commune du 08/10/2026) : 3 étapes numérotées, phrase de confiance, description de l'offre cachée quand « Paiement » est ouvert", /<ol class="paie-etapes">/.test(lire("pass/index.html")) && /class="paie-confiance"/.test(lire("pass/index.html")) && /class="avantages[^"]*masque-si-paiement/.test(lire("pass/index.html")) && lire("assets/style.css").includes(":has(> details.paiement[open]) > .masque-si-paiement{display:none}"));
-  const wa = d.getElementById("pass-preuve");
-  check("pass/ : bouton vert « J'ai payé : envoyer la capture du reçu » vers wa.me/21624321390, texte prérempli", !!wa && wa.classList.contains("btn-wa") &&
-    wa.href.startsWith("https://wa.me/21624321390?text=") && decodeURIComponent(wa.href).includes("Je joins la capture du paiement pour Code de la route Tunisie.") && texte(wa).includes("J'ai payé : envoyer la capture du reçu"));
+  check("paiement simple et rassurant (règle commune du 08/10/2026) : 3 étapes numérotées, phrase de confiance", /<ol class="paie-etapes">/.test(lire("pass/index.html")) && /class="paie-confiance"/.test(lire("pass/index.html")));
+  const wa = d.getElementById("pass-preuve-apres");
+  check("pass/ : bouton vert « J'ai payé : envoyer la capture du reçu » (Dernière étape) vers wa.me/21624321390", !!wa && wa.classList.contains("btn-wa") &&
+    wa.href.startsWith("https://wa.me/21624321390") && texte(wa).includes("J'ai payé : envoyer la capture du reçu"));
   const form = d.getElementById("pass-form");
   check("pass/ : formulaire Formspree mwlpakqj (nom, téléphone, 3 formules payantes, case conditions, piège)", form.getAttribute("action") === "https://formspree.io/f/mwlpakqj" &&
     !!form.querySelector("[name=nom]") && !!form.querySelector("[name=telephone]") && form.querySelectorAll("input[name=formule]").length === 3 &&
