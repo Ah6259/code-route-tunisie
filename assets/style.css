@@ -648,3 +648,6 @@ html[dir="rtl"] .aide-une{right:auto;left:-7px}
 h1,h2,h3{letter-spacing:-.015em}
 .entete-pass,.btn-pass-petit{display:inline-flex;align-items:center;min-height:var(--ds-cible)}
 .avis-envoyer,.btn-avis-autre,.btn-video-partager,.btn-video-site{min-height:var(--ds-cible)}
+
+/* § 97 (Ahmed, 20/12/2026) : haut de page léger — crédit photo plus discret, collé à la photo */
+.hero .credit{margin-top:6px;font-size:9.5px;opacity:.75}
