@@ -1032,7 +1032,8 @@ async function parcoursCommande() {
   const FORME = /^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/;          // 8 caractères sans O/0/I/1 = format du bouton « pass » (dépôt privé)
   const SEL = "sel-de-test", TOURS = 1000;
   const h = c => pbkdf2Sync(c, SEL, TOURS, 32, "sha256").toString("hex");
-  const jour = n => { const x = new Date(); x.setDate(x.getDate() + n); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
+  // date en heure UNIVERSELLE, comme le module (aujourdhui() = toISOString) : sinon le test échoue entre minuit et 1 h à Tunis (20/12/2026)
+  const jour = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
   const brancher = (w, codes = []) => {                 // vraie vérification (PBKDF2 du navigateur) sur une liste factice
     Object.defineProperty(w, "crypto", { value: webcrypto, configurable: true });
     w.fetch = (u, o) => { if (/api-email\.clicvia\.com/.test(u)) { w.emails.push([u, o]); return Promise.resolve({ ok: true, status: 200 }); }
